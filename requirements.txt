@@ -9,4 +9,4 @@ pydantic-settings>=2.0
 browser-use>=0.12,<1.0  # 1.0 (2026-11) removed BrowserProfile, which the agent uses
 playwright>=1.40
 cryptography>=42.0
-python-jobspy>=1.5,<2  # Indeed and Bayt searches (src/sources/jobspy_boards.py)
+python-jobspy>=1.5,<2  # Indeed searches (src/sources/jobspy_boards.py)

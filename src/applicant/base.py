@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import logging
-import re
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
@@ -185,70 +184,3 @@ def load_applicant_profile() -> ApplicantProfile:
         experience_years=data.get("experience_years", 0),
         cv_path=settings.cv_path,
     )
-
-
-# ── Rule-based field matching utilities ──────────────────────
-
-_FIELD_PATTERNS: dict[str, list[str]] = {
-    "first_name": [r"first.?name", r"given.?name", r"ad[ıi]n[ıi]z"],
-    "last_name": [r"last.?name", r"sur.?name", r"family.?name", r"soyad"],
-    "full_name": [r"full.?name", r"^name$", r"your.?name", r"ad.?soyad"],
-    "email": [r"e?.?mail", r"e-posta"],
-    "phone": [r"phone", r"mobile", r"telefon", r"tel\.?$"],
-    "linkedin": [r"linkedin", r"profile.?url"],
-    "location": [r"location", r"city", r"address", r"konum", r"sehir"],
-    "education": [r"education", r"degree", r"egitim"],
-    "university": [r"university", r"school", r"college", r"okul"],
-    "current_company": [r"current.?company", r"company", r"employer", r"sirket", r"firma"],
-    "experience_years": [r"years?.?of?.?experience", r"deneyim.?y[ıi]l"],
-    "salary_expectation": [r"salary", r"compensation", r"expected.?salary", r"maa[sş]", r"[üu]cret"],
-    "english_proficiency": [r"english", r"language.?proficiency", r"ingilizce", r"dil.?seviye"],
-    "nationality": [r"nationality", r"citizenship", r"uyruk", r"vatanda[sş]"],
-    "gender": [r"gender", r"sex", r"cinsiyet"],
-    "date_of_birth": [r"date.?of.?birth", r"birth.?date", r"dob", r"do[gğ]um.?tarih"],
-    "military_status": [r"military", r"askerlik"],
-    "work_authorization": [r"authorized?.?to.?work", r"work.?permit", r"visa", r"sponsor", r"[cç]al[ıi][sş]ma.?izn"],
-    "notice_period": [r"notice.?period", r"when.?can.?you.?start", r"availability", r"start.?date", r"ihbar.?s[üu]re"],
-    "willing_to_relocate": [r"reloca", r"ta[sş][ıi]n"],
-    "work_mode_preference": [r"work.?mode", r"remote.?hybrid", r"onsite.?remote", r"[cç]al[ıi][sş]ma.?model"],
-    "hear_about_us": [r"hear.?about", r"how.?did.?you.?find", r"referral.?source", r"nas[ıi]l.?duydun"],
-}
-
-
-def match_field(label: str) -> str | None:
-    """Return the profile field name that best matches a form label, or None."""
-    normalised = label.strip().lower()
-    for field_key, patterns in _FIELD_PATTERNS.items():
-        for pat in patterns:
-            if re.search(pat, normalised, re.IGNORECASE):
-                return field_key
-    return None
-
-
-def get_field_value(field_key: str, profile: ApplicantProfile) -> str:
-    """Return the string value for a matched field key."""
-    mapping = {
-        "first_name": profile.first_name,
-        "last_name": profile.last_name,
-        "full_name": profile.full_name,
-        "email": profile.email,
-        "phone": profile.phone,
-        "linkedin": profile.linkedin_url,
-        "location": profile.location,
-        "education": profile.education,
-        "university": profile.university,
-        "current_company": profile.current_company,
-        "experience_years": str(profile.experience_years),
-        "salary_expectation": profile.salary_expectation,
-        "english_proficiency": profile.english_proficiency,
-        "nationality": profile.nationality,
-        "gender": profile.gender,
-        "date_of_birth": profile.date_of_birth,
-        "military_status": profile.military_status,
-        "work_authorization": profile.work_authorization,
-        "notice_period": profile.notice_period,
-        "willing_to_relocate": profile.willing_to_relocate,
-        "work_mode_preference": profile.work_mode_preference,
-        "hear_about_us": profile.hear_about_us,
-    }
-    return mapping.get(field_key, "")

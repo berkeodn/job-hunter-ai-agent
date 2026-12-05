@@ -36,11 +36,6 @@ class HimalayasConfig(_Frozen):
     max_pages: int = Field(default=5, ge=1, le=20)
 
 
-class RemotiveConfig(_Frozen):
-    enabled: bool = True
-    queries: tuple[str, ...] = ("data engineer", "ai engineer")
-
-
 class ArbeitnowConfig(_Frozen):
     enabled: bool = True
     pages: int = Field(default=10, ge=1, le=20)
@@ -67,20 +62,6 @@ class JobicyConfig(_Frozen):
     max_pages: int = Field(default=3, ge=1, le=10)
 
 
-class LandingJobsConfig(_Frozen):
-    enabled: bool = True
-    # 50 open jobs a page, newest change first.
-    pages: int = Field(default=4, ge=1, le=10)
-
-
-class RelocateMeConfig(_Frozen):
-    enabled: bool = True
-    # Job pages opened per run: only those whose URL slug reads like a wanted title.
-    max_job_pages: int = Field(default=30, ge=1, le=100)
-    # Pause between job pages, to stay polite to a small site.
-    request_delay_seconds: float = Field(default=1.0, ge=0, le=10)
-
-
 class WorkingNomadsConfig(_Frozen):
     # One title search per query (workingnomads.com/jobsapi/_search, newest 100 each); the latest
     # jobs list (api/exposed_jobs/) if the search fails.
@@ -105,13 +86,13 @@ class JobSpySearch(_Frozen):
     term: str
     # Indeed site: uk, germany, netherlands, ireland, united arab emirates, qatar, türkiye, ...
     country: str = ""
-    # A city or country inside that site ("London"); Bayt: "UAE", "Qatar", "Dubai, UAE".
+    # A city or country inside that site ("London").
     location: str = ""
     remote: bool = False
 
 
 class JobSpyConfig(_Frozen):
-    # Indeed / Bayt through the JobSpy library (github.com/speedyapply/JobSpy, MIT).
+    # Indeed through the JobSpy library (github.com/speedyapply/JobSpy, MIT).
     enabled: bool = True
     searches: tuple[JobSpySearch, ...] = ()
     results_wanted: int = Field(default=30, ge=1, le=200)
@@ -143,19 +124,15 @@ class SourcesConfig(_Frozen):
         "evaluator", "annotator", "tutor", "ios", "android", "customer success", "sales engineer",
     )
     himalayas: HimalayasConfig = HimalayasConfig()
-    remotive: RemotiveConfig = RemotiveConfig()
     arbeitnow: ArbeitnowConfig = ArbeitnowConfig()
     weworkremotely: WeWorkRemotelyConfig = WeWorkRemotelyConfig()
     jobicy: JobicyConfig = JobicyConfig()
-    landingjobs: LandingJobsConfig = LandingJobsConfig()
-    relocateme: RelocateMeConfig = RelocateMeConfig()
     hn: HackerNewsConfig = HackerNewsConfig()
     ats: AtsConfig = AtsConfig()
     remoteok: RemoteOkConfig = RemoteOkConfig()
     workingnomads: WorkingNomadsConfig = WorkingNomadsConfig()
     jobspresso: JobspressoConfig = JobspressoConfig()
     indeed: JobSpyConfig = JobSpyConfig()
-    bayt: JobSpyConfig = JobSpyConfig()
 
 
 def load_sources_config(raw: dict | None) -> SourcesConfig:

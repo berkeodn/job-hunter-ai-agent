@@ -238,60 +238,6 @@ def drain_telegram_callbacks_to_db(session: "Session") -> int:
     return total
 
 
-def get_pending_applications() -> list[dict]:
-    """Legacy: single-batch getUpdates without DB (unused by runner when using ingest+apply split)."""
-    if not settings.telegram_bot_token:
-        return []
-
-    base = TELEGRAM_API.format(token=settings.telegram_bot_token)
-    results: list[dict] = []
-
-    try:
-        resp = httpx.get(
-            f"{base}/getUpdates",
-            params={"timeout": 5},
-            timeout=15,
-        )
-        data = resp.json()
-        if not data.get("ok"):
-            logger.error("getUpdates failed: %s", data)
-            return []
-
-        updates = data.get("result", [])
-        max_update_id = 0
-
-        for update in updates:
-            uid = update.get("update_id", 0)
-            if uid > max_update_id:
-                max_update_id = uid
-
-            cb = update.get("callback_query")
-            if not cb:
-                continue
-
-            cb_data = cb.get("data", "")
-            if not cb_data.startswith("apply:"):
-                continue
-
-            job_id = cb_data.split(":", 1)[1]
-            results.append({
-                "job_id": job_id,
-                "callback_query_id": cb["id"],
-            })
-
-        if max_update_id:
-            httpx.get(
-                f"{base}/getUpdates",
-                params={"offset": max_update_id + 1},
-                timeout=10,
-            )
-
-    except Exception as e:
-        logger.error("Error polling Telegram: %s", e)
-
-    return results
-
-
 def answer_callback(callback_query_id: str, text: str) -> None:
     if not settings.telegram_bot_token:
         return

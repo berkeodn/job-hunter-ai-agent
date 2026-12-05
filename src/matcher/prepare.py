@@ -47,7 +47,6 @@ class ScoringBudget:
         self._key = key
         self._per_key = per_key
         self._goal = goal
-        self._threshold = threshold
         self._taken: Counter[str] = Counter()
         self._in_flight: Counter[str] = Counter()
         self._found: Counter[str] = Counter(found or {})

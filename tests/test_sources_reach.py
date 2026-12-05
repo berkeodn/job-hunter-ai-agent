@@ -1,5 +1,5 @@
 """Sources read every page of their eligibility filters: Himalayas (open to Türkiye), Jobicy (regions
-that can hire from Türkiye), plus RemoteOK, Indeed and Bayt."""
+that can hire from Türkiye), plus RemoteOK and Indeed."""
 
 import asyncio
 import math
@@ -8,13 +8,12 @@ from datetime import date
 import httpx
 import pytest
 
-from src.sources import himalayas, jobicy, jobspy_boards, landingjobs, remoteok
+from src.sources import himalayas, jobicy, jobspy_boards, remoteok
 from src.sources.config import (
     HimalayasConfig,
     JobicyConfig,
     JobSpyConfig,
     JobSpySearch,
-    LandingJobsConfig,
     RemoteOkConfig,
     load_sources_config,
 )
@@ -94,18 +93,6 @@ def test_jobicy_cursor_pages_are_capped() -> None:
     assert len(_run(handler, lambda c: jobicy.fetch(c, cfg))) == 3
 
 
-def test_landingjobs_asks_like_a_browser() -> None:
-    agents: list[str] = []
-
-    def handler(request: httpx.Request) -> httpx.Response:
-        agents.append(request.headers["user-agent"])
-        assert request.headers["accept"].startswith("application/json")
-        return httpx.Response(200, json=[])
-
-    _run(handler, lambda c: landingjobs.fetch(c, LandingJobsConfig(pages=1)))
-    assert agents and agents[0].startswith("Mozilla/5.0")
-
-
 REMOTEOK_FEED = [
     {"last_updated": 1764770000, "legal": "API Terms of Service: Please link back to the URL on Remote OK"},
     {"id": "1138457", "slug": "remote-senior-data-engineer-acme-1138457", "epoch": 1796221219,
@@ -160,7 +147,7 @@ def test_jobspy_rows_survive_missing_values() -> None:
     nan = math.nan
     rows = [_row(job_url_direct=nan, company=nan, location=None, date_posted=nan, is_remote=nan, description=nan),
             _row(id=None), _row(title=nan)]
-    postings = jobspy_boards.parse_rows(rows, "bayt")
+    postings = jobspy_boards.parse_rows(rows, "indeed")
     assert len(postings) == 1
     p = postings[0]
     assert p.apply_url == p.url and p.company == "" and p.location == "" and p.posted_at is None
@@ -191,11 +178,11 @@ def test_jobspy_fetch_runs_each_search_and_survives_a_failing_one(monkeypatch) -
 
 def test_jobspy_without_searches_asks_nothing(monkeypatch) -> None:
     monkeypatch.setattr(jobspy_boards, "_scrape", lambda **kw: pytest.fail("no search configured"))
-    assert asyncio.run(jobspy_boards.fetch(None, JobSpyConfig(), site="bayt")) == []
+    assert asyncio.run(jobspy_boards.fetch(None, JobSpyConfig(), site="indeed")) == []
 
 
 def test_new_sources_are_fetched_and_can_be_turned_off() -> None:
     names = set(default_fetchers(load_sources_config({})))
-    assert {"remoteok", "indeed", "bayt"} <= names
+    assert {"remoteok", "indeed"} <= names
     off = load_sources_config({"remoteok": {"enabled": False}, "indeed": {"enabled": False}})
     assert not {"remoteok", "indeed"} & set(default_fetchers(off))

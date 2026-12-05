@@ -245,9 +245,6 @@ sources:
     queries: ["data engineer", "ai engineer"]
     country: "Turkey"                   # jobs open to Türkiye plus worldwide ones
     max_pages: 5                        # 20 jobs a page, newest first
-  remotive:
-    enabled: false                      # off 2026-12-03: no job kept since 2026-12-02
-    queries: ["data engineer", "ai engineer"]
   arbeitnow:
     pages: 10                           # visa_sponsorship=true, 100 a page; stops at the last page
   weworkremotely:
@@ -257,12 +254,6 @@ sources:
     tags: ["data engineer", "ai engineer"]
     geos: [anywhere, emea, europe, uk, turkiye]   # regions that can hire from Türkiye, in one search
     industries: [data-science, engineering]
-  landingjobs:
-    enabled: false                      # off 2026-12-03: 403 from GitHub; members-only apply
-    pages: 4                            # 50 open jobs a page
-  relocateme:                           # jobs with a relocation package; you apply on the site
-    enabled: false                      # off 2026-12-03: no job kept since 2026-12-02
-    max_job_pages: 30                   # pages opened per run, only titles that look wanted
   hn:
     enabled: true
   remoteok:                             # latest ~100 remote jobs (remoteok.com/api)
@@ -291,16 +282,6 @@ sources:
       - {term: ai engineer, country: qatar}
       - {term: data engineer, country: türkiye}
       - {term: ai engineer, country: türkiye}
-  # Bayt: the Gulf's main board; the employer arranges the work visa there. You apply on Bayt.
-  bayt:
-    enabled: false                      # off 2026-12-03: 403 from GitHub (needs a proxy)
-    hours_old: 72
-    results_wanted: 30
-    searches:
-      - {term: data engineer, location: UAE}
-      - {term: ai engineer, location: UAE}
-      - {term: data engineer, location: Qatar}
-      - {term: ai engineer, location: Qatar}
   # Board tokens as they appear in the career page URL. Checked 2026-12-02 (all answered).
   ats:
     enabled: false                      # off 2026-12-03: owner's call

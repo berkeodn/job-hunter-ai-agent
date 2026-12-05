@@ -8,13 +8,6 @@ import httpx
 
 USER_AGENT = "job-hunter-ai-agent/1.0 (personal job search; github.com/berkeodn/job-hunter-ai-agent)"
 TIMEOUT = httpx.Timeout(30.0, connect=10.0)
-# For a public API whose firewall turns away non-browser clients (Landing.jobs answers 403).
-BROWSER_JSON_HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
-                  "Chrome/125.0.0.0 Safari/537.36",
-    "Accept": "application/json, text/plain, */*",
-    "Accept-Language": "en-US,en;q=0.9",
-}
 
 
 class SourceError(Exception):

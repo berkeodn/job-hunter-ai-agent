@@ -1,8 +1,7 @@
-"""Indeed and Bayt through JobSpy (github.com/speedyapply/JobSpy, MIT): boards without a public API.
+"""Indeed through JobSpy (github.com/speedyapply/JobSpy, MIT): a board without a public API.
 
 Indeed searches the posting text, so '"data engineer" "visa sponsorship"' finds the jobs that
-mention sponsorship in the UK, Germany, the Netherlands, ...; Bayt covers the Gulf (UAE, Qatar),
-where the employer arranges the work visa. JobSpy is synchronous: each search runs in a thread,
+mention sponsorship in the UK, Germany, the Netherlands, ... JobSpy is synchronous: each search runs in a thread,
 one after another, and one failing search (blocked, changed page) does not drop the others.
 """
 
@@ -92,7 +91,7 @@ def _arguments(search: JobSpySearch, cfg: JobSpyConfig, site: str) -> dict[str, 
 
 
 async def fetch(client: Any, cfg: JobSpyConfig, *, site: str) -> list[Posting]:
-    """Every configured search on `site` ("indeed" | "bayt"); `client` is unused (JobSpy has its own)."""
+    """Every configured search on `site` (JobSpy's site name, "indeed"); `client` is unused (JobSpy has its own)."""
     seen: dict[str, Posting] = {}
     for search in cfg.searches:
         where = search.location or search.country or "anywhere"

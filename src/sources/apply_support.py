@@ -9,9 +9,6 @@ from __future__ import annotations
 _BLOCKERS: dict[str, str] = {
     "hn": "Hacker News comments have no application form: follow the contact in the post",
     "weworkremotely": "We Work Remotely shows the application only to signed-in members",
-    "landingjobs": "Landing.jobs asks you to sign up before applying",
-    "relocateme": "Relocate.me asks you to sign in before applying",
-    "bayt": "Bayt asks you to sign in before applying",
 }
 
 

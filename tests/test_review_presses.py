@@ -270,11 +270,11 @@ def test_press_logs_carry_no_job_ids(session, monkeypatch, caplog) -> None:
 def test_a_jobicy_job_handed_over_can_be_queued_again(session, monkeypatch) -> None:
     session.add(Job(job_id="jobicy:1", title="Data Engineer", company="Acme",
                     url="https://jobicy.com/jobs/1-data-engineer", apply_status="manual"))
-    session.add(Job(job_id="landingjobs:1", title="Data Engineer", company="Acme",
-                    url="https://landing.jobs/at/acme/1", apply_status="manual"))
+    session.add(Job(job_id="weworkremotely:1", title="Data Engineer", company="Acme",
+                    url="https://weworkremotely.com/remote-jobs/acme-1", apply_status="manual"))
     session.commit()
-    queued, answers = _drain(session, monkeypatch, "apply:jobicy:1", "apply:landingjobs:1")
+    queued, answers = _drain(session, monkeypatch, "apply:jobicy:1", "apply:weworkremotely:1")
     session.expire_all()
     statuses = {j.job_id: j.apply_status for j in session.query(Job)}
-    assert statuses == {"jobicy:1": "approved", "landingjobs:1": "manual"}
+    assert statuses == {"jobicy:1": "approved", "weworkremotely:1": "manual"}
     assert any("Apply on the site yourself" in a for a in answers)

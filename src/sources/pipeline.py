@@ -20,10 +20,7 @@ from . import (
     jobicy,
     jobspresso,
     jobspy_boards,
-    landingjobs,
-    relocateme,
     remoteok,
-    remotive,
     weworkremotely,
     workingnomads,
 )
@@ -43,19 +40,13 @@ def default_fetchers(cfg: SourcesConfig, include_disabled: bool = False) -> dict
     """The enabled sources' fetchers (every source's with include_disabled, for the probe)."""
     table: dict[str, tuple[bool, Fetcher]] = {
         "himalayas": (cfg.himalayas.enabled, lambda c, s: himalayas.fetch(c, s.himalayas)),
-        "remotive": (cfg.remotive.enabled, lambda c, s: remotive.fetch(c, s.remotive)),
         "arbeitnow": (cfg.arbeitnow.enabled, lambda c, s: arbeitnow.fetch(c, s.arbeitnow)),
         "weworkremotely": (cfg.weworkremotely.enabled, lambda c, s: weworkremotely.fetch(c, s.weworkremotely)),
         "jobicy": (cfg.jobicy.enabled, lambda c, s: jobicy.fetch(c, s.jobicy)),
-        "landingjobs": (cfg.landingjobs.enabled, lambda c, s: landingjobs.fetch(c, s.landingjobs)),
-        "relocateme": (
-            cfg.relocateme.enabled, lambda c, s: relocateme.fetch(c, s.relocateme, s.title_patterns),
-        ),
         "hn": (cfg.hn.enabled, lambda c, s: hn.fetch(c, s.hn)),
         "ats": (cfg.ats.enabled, lambda c, s: ats.fetch(c, s.ats)),
         "remoteok": (cfg.remoteok.enabled, lambda c, s: remoteok.fetch(c, s.remoteok)),
         "indeed": (cfg.indeed.enabled, lambda c, s: jobspy_boards.fetch(c, s.indeed, site="indeed")),
-        "bayt": (cfg.bayt.enabled, lambda c, s: jobspy_boards.fetch(c, s.bayt, site="bayt")),
         "workingnomads": (cfg.workingnomads.enabled, lambda c, s: workingnomads.fetch(c, s.workingnomads)),
         "jobspresso": (
             cfg.jobspresso.enabled, lambda c, s: jobspresso.fetch(c, s.jobspresso, s.title_patterns),

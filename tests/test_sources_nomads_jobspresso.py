@@ -171,6 +171,6 @@ def test_jobspresso_fetch_reads_the_apply_link_only_for_wanted_titles(monkeypatc
 
 def test_new_boards_are_fetched_and_the_probe_sees_disabled_ones() -> None:
     assert {"workingnomads", "jobspresso"} <= set(default_fetchers(load_sources_config({})))
-    off = load_sources_config({"workingnomads": {"enabled": False}, "remotive": {"enabled": False}})
-    assert not {"workingnomads", "remotive"} & set(default_fetchers(off))
-    assert {"workingnomads", "remotive"} <= set(default_fetchers(off, include_disabled=True))
+    off = load_sources_config({"workingnomads": {"enabled": False}, "hn": {"enabled": False}})
+    assert not {"workingnomads", "hn"} & set(default_fetchers(off))
+    assert {"workingnomads", "hn"} <= set(default_fetchers(off, include_disabled=True))

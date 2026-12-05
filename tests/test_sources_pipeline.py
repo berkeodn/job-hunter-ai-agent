@@ -97,13 +97,12 @@ def test_hn_jobs_get_no_apply_button() -> None:
     assert _apply_button_id(Job(job_id="123", source=None)) == "123"
 
 
-@pytest.mark.parametrize("source", ["weworkremotely", "landingjobs", "relocateme"])
-def test_member_only_boards_get_no_apply_button(source: str) -> None:
-    # All show the application only to signed-in members (checked 2026-12-03); the bot never signs up.
+def test_member_only_boards_get_no_apply_button() -> None:
+    # We Work Remotely shows the application only to signed-in members (checked 2026-12-03); the bot never signs up.
     from src.db.models import Job
     from src.main import _apply_button_id
 
-    assert _apply_button_id(Job(job_id=f"{source}:1", source=source)) == ""
+    assert _apply_button_id(Job(job_id="weworkremotely:1", source="weworkremotely")) == ""
 
 
 def test_badge_warns_about_hidden_instructions() -> None:
@@ -116,14 +115,6 @@ def test_badge_warns_about_hidden_instructions() -> None:
     assert "hidden instructions for AI" in _badge(flagged)
     assert "hidden instructions for AI" not in _badge(clean)
     assert "hidden instructions for AI" not in _badge(empty)
-
-
-def test_relocateme_is_fetched_unless_disabled() -> None:
-    from src.sources.config import load_sources_config
-    from src.sources.pipeline import default_fetchers
-
-    assert "relocateme" in default_fetchers(load_sources_config({}))
-    assert "relocateme" not in default_fetchers(load_sources_config({"relocateme": {"enabled": False}}))
 
 
 def test_drop_reason_names_the_first_check_a_posting_fails() -> None:

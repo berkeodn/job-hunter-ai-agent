@@ -3,9 +3,9 @@
 #
 # Usage (from repo root):
 #   .\scripts\download_scrape_artifact_jobs_db.ps1
-#   .\venv\Scripts\python.exe -m src.applicant.inspect_jobs_db --db .\jobs.db.scrape-artifact
 #
-# Manual alternative: GitHub → Actions → Job Hunter Pipeline → latest green run → Artifacts → jobs-db → unzip jobs.db
+# Manual alternative: GitHub → Actions → Job Hunter Pipeline → latest green run → Artifacts → jobs-db, unzip,
+# then .\venv\Scripts\python.exe -m src.db_artifact open <unzipped folder> jobs.db (needs PRIVATE_FILES_KEY in .env)
 
 param(
     [string]$OutputPath = ""
@@ -82,4 +82,3 @@ if ($found -match "Artifact database: none" -or -not (Test-Path -LiteralPath $Ou
 
 Write-Output ""
 Write-Output "Saved: $OutputPath"
-Write-Output "Inspect: .\venv\Scripts\python.exe -m src.applicant.inspect_jobs_db --db `"$OutputPath`""
