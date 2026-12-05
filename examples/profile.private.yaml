@@ -1,0 +1,46 @@
+# Template for private/profile.private.yaml (a made-up person). Fill it in, then run
+#   python -m src.private_files encrypt
+# and commit only private/profile.private.yaml.enc: private/ is gitignored except *.enc.
+# Forms ask for these; the browser agent and the form engine answer from here.
+
+personal:
+  first_name: "Alex"
+  last_name: "Example"
+  linkedin_url: "https://www.linkedin.com/in/alex-example/"
+  location: "Testville, Nowhere"          # as LinkedIn's location box would show it
+  city: "Testville"
+  district: "Old Town"
+  address_line: "1 Example Street"
+  postal_code: "00000"
+  date_of_birth: "15/06/1990"             # DD/MM/YYYY; forms get the age range, never the date
+  nationality: "Nowhereian"
+  work_authorization: "Authorized to work in Nowhere; needs visa sponsorship elsewhere"
+  willing_to_relocate: "Yes"
+  work_mode_preference: "Remote"
+  notice_period: "1 month"
+  military_status: "Not applicable"
+  education: "BSc Computer Engineering"
+  university: "Example University"
+  current_company: "Acme Analytics"
+  hear_about_us: "LinkedIn"
+  # Diversity questions: what you put here is what forms get. "Prefer not to say" is always fine.
+  gender: "Prefer not to say"
+  gender_same_as_birth: "Prefer not to say"
+  sexual_orientation: "Prefer not to say"
+  disability: "Prefer not to say"
+  criminal_convictions: "No"
+  reasonable_adjustments: "No"
+
+# Net monthly salary in Turkish lira, used for jobs in Türkiye ("<amount> TL net/month").
+salary_expectation: "100.000 TL net/month"
+
+# One line per region, in that region's currency and period. A missing region falls back to its
+# parent (uk_london -> uk, a Nordic country -> nordics, ...), then to default. Regions:
+# docs/how-it-works.md, "Salary by region".
+salary_by_region:
+  us: "USD 100,000 gross/year"
+  uk: "GBP 60,000 gross/year"
+  germany: "EUR 65,000 gross/year"
+  netherlands: "EUR 65,000 gross/year"
+  remote: "EUR 55,000 gross/year"
+  default: "EUR 55,000 gross/year"
