@@ -1,0 +1,93 @@
+{
+ "jobs": [
+  {
+   "id": 165514,
+   "url": "https://jobicy.com/jobs/165514-customer-data-analyst",
+   "jobSlug": "165514-customer-data-analyst",
+   "jobTitle": "Customer Data Analyst",
+   "companySlug": "fieldguide",
+   "companyName": "Fieldguide",
+   "companyLogo": "https://jobicy.com/data/server-nyc0409/galaxy/mercury/2025/08/afa73463-221.png",
+   "jobIndustry": [
+    "Data Science & Analytics"
+   ],
+   "jobType": [
+    "Full-Time"
+   ],
+   "jobTypeSlugs": [
+    "full-time"
+   ],
+   "jobLevelSlugs": [
+    "director"
+   ],
+   "jobGeo": "USA",
+   "jobLevel": "Director",
+   "jobExcerpt": "About Us Fieldguide is establishing a new state of trust for global commerce and capital markets through automating and streamlining the work of assurance and audit practitioners specifically within cybersecurity, privacy, and financial audit. Put simply, we build software for the people who enable trust between businesses. We’re based in San Francisco, CA, but built&hellip;",
+   "jobDescription": "<h3><strong>About Us</strong></h3>\n<p><a href=\"https://jobicy.com/company/fieldguide\" target=\"_blank\" rel=\"noopener\">Fieldguide</a> is establishing a new state of trust for global commerce and capital markets through automating and streamlining the work of assurance and audit practitioners specifically within cybersecurity, privacy, and financial audit. Put simply, we build software for the people who enable trust between businesses.</p>\n<p>We’re based in San Francisco, CA, but built as a remote-first company that enables you to do your best work from anywhere. We're backed by top investors in",
+   "pubDate": "2026-12-02T15:21:33+00:00",
+   "expiryDate": "2027-01-01T23:59:59+00:00",
+   "salaryMin": 145000,
+   "salaryMax": 175000,
+   "salaryCurrency": "USD",
+   "salaryPeriod": "yearly"
+  },
+  {
+   "id": 165511,
+   "url": "https://jobicy.com/jobs/165511-engineering-manager-platform-2",
+   "jobSlug": "165511-engineering-manager-platform-2",
+   "jobTitle": "Engineering Manager - Platform",
+   "companySlug": "vonage",
+   "companyName": "Vonage",
+   "companyLogo": "https://jobicy.com/data/server-nyc0409/galaxy/mercury/2025/06/1bac058d-221.jpg",
+   "jobIndustry": [
+    "DevOps & Infrastructure"
+   ],
+   "jobType": [
+    "Full-Time"
+   ],
+   "jobTypeSlugs": [
+    "full-time"
+   ],
+   "jobLevelSlugs": [
+    "director"
+   ],
+   "jobGeo": "Poland",
+   "jobLevel": "Director",
+   "jobExcerpt": "Join Vonage and help us innovate cloud communications for businesses worldwide! Vonage Communications APIs: As an emerging leader in the $10B+ communications API market, we empower global brands to connect better with their customers, employees, and partners through transformative communications experiences. For example, Vonage API solutions empower organizations to build their custom omnichannel communications structure.&hellip;",
+   "jobDescription": "<h3><strong>Join <a href=\"https://jobicy.com/company/vonage\" target=\"_blank\" rel=\"noopener\">Vonage</a> and help us innovate cloud communications for businesses worldwide!</strong></h3>\n<h3><strong>Vonage Communications APIs: </strong></h3>\n<p>As an emerging leader in the $10B+ communications API market, we empower global brands to connect better with their customers, employees, and partners through transformative communications experiences. For example, Vonage API solutions empower organizations to build their custom omnichannel communications structure. This allows them to reach and engage cu",
+   "pubDate": "2026-12-02T15:20:54+00:00",
+   "expiryDate": "2027-01-01T23:59:59+00:00"
+  },
+  {
+   "id": 165477,
+   "url": "https://jobicy.com/jobs/165477-product-marketing-manager-dbx-platforms",
+   "jobSlug": "165477-product-marketing-manager-dbx-platforms",
+   "jobTitle": "Product Marketing Manager, DBX Platforms",
+   "companySlug": "dropbox",
+   "companyName": "Dropbox",
+   "companyLogo": "https://jobicy.com/data/server-nyc0409/galaxy/mercury/2020/09/WRILS-200923071227-398427.jpg",
+   "jobIndustry": [
+    "Marketing & Sales"
+   ],
+   "jobType": [
+    "Full-Time"
+   ],
+   "jobTypeSlugs": [
+    "full-time"
+   ],
+   "jobLevelSlugs": [
+    "director"
+   ],
+   "jobGeo": "Canada",
+   "jobLevel": "Director",
+   "jobExcerpt": "Role Description Dropbox is expanding its role in the infrastructure that powers applications and AI. DBX Platform brings together developer offerings, including DBX Object Storage and the emerging DBX Agent Cloud offering. Our recent acquisition of Tigris, a globally distributed, S3-compatible object-storage platform, accelerates this direction. As Product Marketing Manager, DBX Platforms, you will help&hellip;",
+   "jobDescription": "<h3>Role Description</h3>\n<p><a href=\"https://jobicy.com/company/dropbox\" target=\"_blank\" rel=\"noopener\">Dropbox</a> is expanding its role in the infrastructure that powers applications and AI. DBX Platform brings together developer offerings, including DBX Object Storage and the emerging DBX Agent Cloud offering. Our recent acquisition of Tigris, a globally distributed, S3-compatible object-storage platform, accelerates this direction. As Product Marketing Manager, DBX Platforms, you will help define our place in this market and turn technical capabilities into clear reasons for customers to ",
+   "pubDate": "2026-12-02T13:24:13+00:00",
+   "expiryDate": "2027-01-01T23:59:59+00:00",
+   "salaryMin": 173400,
+   "salaryMax": 234600,
+   "salaryCurrency": "CAD",
+   "salaryPeriod": "yearly"
+  }
+ ]
+}

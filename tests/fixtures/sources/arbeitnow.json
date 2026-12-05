@@ -1,0 +1,72 @@
+{
+ "data": [
+  {
+   "slug": "software-engineer-front-end-berlin-382552",
+   "company_name": "Superhuman",
+   "title": "Software Engineer, Front-End",
+   "description": "<p style=\"min-height:1.5em\"><em>Superhuman offers a dynamic hybrid working model for this role. This flexible approach gives team members the best of both worlds: plenty of focus time along with in-person collaboration that helps foster trust, innovation, and a strong team culture.</em></p><p style=\"min-height:1.5em\"></p><h2>About Superhuman</h2><p style=\"min-height:1.5em\">Superhuman is an AI prod",
+   "remote": false,
+   "url": "https://www.arbeitnow.com/jobs/companies/superhuman/software-engineer-front-end-berlin-382552",
+   "tags": [
+    "Engineering",
+    "Product",
+    "Design",
+    "and Marketing"
+   ],
+   "job_types": [
+    "Full Time"
+   ],
+   "location": "Hub - Berlin",
+   "created_at": 1796226013
+  },
+  {
+   "slug": "sales-development-representative-german-speaking-berlin-15417",
+   "company_name": "Pleo",
+   "title": "Sales Development Representative - German Speaking",
+   "description": "<h2><strong>About Pleo</strong></h2><p style=\"min-height:1.5em\">At Pleo, we believe that finance is the strategic force at the heart of how every business runs. When a finance team leads with its craft, they make better decisions and steer the business with more confidence. In order to do that, the busywork that comes with expense management needs to move out the way.</p><p style=\"min-height:1.5em",
+   "remote": false,
+   "url": "https://www.arbeitnow.com/jobs/companies/pleo/sales-development-representative-german-speaking-berlin-15417",
+   "tags": [
+    "SDR"
+   ],
+   "job_types": [
+    "Full Time"
+   ],
+   "location": "Berlin",
+   "created_at": 1796226013
+  },
+  {
+   "slug": "senior-full-stack-engineer-python-django-vuejs-berlin-340544",
+   "company_name": "Hivebuy",
+   "title": "Senior Full-Stack Engineer (Python/Django + Vue.js)",
+   "description": "<p><strong>Important:</strong> You must be based in Berlin for this role. We offer flexibility to work from home, but this is not a remote-from-anywhere position.</p><p>Hivebuy is a Berlin-based B2B procurement SaaS transforming how companies manage purchasing, approvals, orders, invoices, budgets and suppliers.</p><p>We\u2019re building much more than a CRUD application. Our platform combines complex ",
+   "remote": false,
+   "url": "https://www.arbeitnow.com/jobs/companies/hivebuy/senior-full-stack-engineer-python-django-vuejs-berlin-340544",
+   "tags": [
+    "Software Development"
+   ],
+   "job_types": [
+    "Permanent employment (unbefristeter arbeitsvertrag)",
+    "professional / experienced"
+   ],
+   "location": "Berlin",
+   "created_at": 1796202048
+  }
+ ],
+ "links": {
+  "first": "https://www.arbeitnow.com/api/job-board-api?visa_sponsorship=true&page=1",
+  "last": null,
+  "prev": null,
+  "next": "https://www.arbeitnow.com/api/job-board-api?visa_sponsorship=true&page=2"
+ },
+ "meta": {
+  "current_page": 1,
+  "current_page_url": "https://www.arbeitnow.com/api/job-board-api?visa_sponsorship=true&page=1",
+  "from": 1,
+  "path": "https://www.arbeitnow.com/api/job-board-api",
+  "per_page": 293,
+  "to": 293,
+  "terms": "This is a free public API for jobs, please do not abuse. I would appreciate linking back to the site. By using the API, you agree to the terms of service present on Arbeitnow.com. For commercial use, please get in touch and propose a monthly fee in \u20ac. In general, donations are welcome: https://paypal.me/adithyasri",
+  "info": "Jobs are updated every hour and order by the `created_at` timestamp. Use `?page=` to paginate. Read more information here: https://www.arbeitnow.com/blog/job-board-api"
+ }
+}

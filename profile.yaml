@@ -1,0 +1,318 @@
+# ── Your Profile ──────────────────────────────────────────────
+# The AI scorer uses `summary` + `skills` to rate each job.
+# The pre-filter uses `must_have_any` and `deal_breakers` for fast rejection.
+# Personal details (address, date of birth, salary, ...) are NOT here: they live in
+# private/profile.private.yaml, committed only encrypted (see src/private_files.py).
+
+summary: |
+  Data and AI Engineer with 4+ years of experience building production LLM
+  applications and data platforms on AWS.
+  At Picus Security (cybersecurity, May 2025 - present): multi-agent AI assistant
+  (Claude Agent SDK, FastAPI), self-hosted LLM platform on an NVIDIA H200 (vLLM,
+  LiteLLM), agentic text-to-SQL service (LangGraph, Amazon Bedrock), LLM evaluation
+  and observability (LLM-as-a-judge, Langfuse), a vulnerability intelligence data
+  platform merging 9 feeds into 400K+ CVEs (PySpark, AWS Glue, Redshift, PostgreSQL),
+  and Terraform infrastructure across a multi-account AWS setup (DMS CDC, IAM auth).
+  Before: Data Engineer at Aurelius Technology Corporation (New York trading firm,
+  remote; market data ETL, n8n automation, data validation) and Data Scientist at
+  Yapi Kredi Bank (classification models on 10M customers, AutoML, fraud detection).
+  AWS Certified Data Engineer - Associate. B.Sc. Mechanical Engineering (YTU).
+  Interested in AI Engineer and Data Engineer roles.
+
+skills:
+  # AI / LLM
+  - llm agents
+  - multi-agent systems
+  - claude agent sdk
+  - model context protocol (mcp)
+  - amazon bedrock
+  - openai api
+  - anthropic api
+  - langgraph
+  - langchain
+  - rag
+  - text-to-sql
+  - prompt engineering
+  - llm evaluation
+  - llmops
+  - langfuse
+  - vllm
+  - litellm
+  - hugging face
+  # Data engineering
+  - python
+  - sql
+  - apache spark (pyspark)
+  - aws glue
+  - amazon redshift
+  - postgresql
+  - apache iceberg
+  - dbt
+  - apache airflow
+  - apache kafka
+  - aws dms (cdc)
+  - etl/elt
+  - data modeling
+  - data quality
+  - data warehousing
+  # Cloud & DevOps
+  - aws (lambda, ecs fargate, step functions, s3, sns, sqs, eventbridge, iam)
+  - terraform
+  - docker
+  - github actions
+  - ci/cd
+  - linux
+  # Backend
+  - fastapi
+  - rest apis
+  - asyncio
+  - pydantic
+  - sqlalchemy
+  - pytest
+  # ML & BI
+  - scikit-learn
+  - tensorflow
+  - pandas
+  - numpy
+  - power bi
+  - n8n
+
+english_proficiency: "Professional working proficiency (C1) (Advanced)"
+
+experience_years: 4
+# Jobs requiring more than this many years are auto-rejected by pre-filter.
+# Regex catches patterns like "7+ years", "10 yıl" etc.
+max_experience_years: 7
+
+preferred_roles:
+  - ai engineer
+  - data engineer
+  - data analyst / analytics engineer
+  - bi developer
+
+# Where the candidate can work. The AI scorer uses this to judge each job's eligibility.
+situation: |
+  Lives in Ankara, Turkey (Turkish citizen). Authorized to work in Turkey only; needs visa
+  sponsorship elsewhere. Open to fully remote roles that hire from Turkey / EMEA / Europe /
+  worldwide (employee, EOR or contractor), and to relocating with visa sponsorship to the
+  EU/EEA (except Greece and Eastern Europe), the UK, Switzerland, the US, Canada, the UAE
+  (Dubai, Abu Dhabi) or Qatar. On-site roles in Greece or Eastern Europe (Poland, Czechia,
+  Romania, Hungary, the Baltics, the Balkans) are not wanted.
+
+# ── Search Queries ────────────────────────────────────────────
+# Each entry becomes a separate LinkedIn search. AI Engineer and Data Engineer only; every source's
+# titles must also match sources.title_patterns (src/sources/config.py, which since 2026-12-03 also
+# lets data analytics and BI titles in when a source brings them), any level.
+# time_posted: the longest window; each run reads only what came since the last run (+2 h).
+# r86400=24h, r604800=7d
+# work_type: "remote", "onsite", "hybrid", or "" (all types)
+# Abroad first, Türkiye last (scoring and the Telegram messages also put Türkiye last).
+searches:
+  # Remote roles across the EU. The Türkiye-only location post-filter below must not apply to these.
+  - keywords: "ai engineer"
+    location: "European Union"
+    time_posted: "r86400"
+    work_type: "remote"
+    location_postfilter: false
+  - keywords: "data engineer"
+    location: "European Union"
+    time_posted: "r86400"
+    work_type: "remote"
+    location_postfilter: false
+  # On-site / hybrid / remote roles in the EU, the US and the UK (relocation with a visa).
+  - keywords: "ai engineer"
+    location: "European Union"
+    time_posted: "r86400"
+    location_postfilter: false
+  - keywords: "data engineer"
+    location: "European Union"
+    time_posted: "r86400"
+    location_postfilter: false
+  - keywords: "ai engineer"
+    location: "United States"
+    time_posted: "r86400"
+    location_postfilter: false
+  - keywords: "data engineer"
+    location: "United States"
+    time_posted: "r86400"
+    location_postfilter: false
+  - keywords: "ai engineer"
+    location: "United Kingdom"
+    time_posted: "r86400"
+    location_postfilter: false
+  - keywords: "data engineer"
+    location: "United Kingdom"
+    time_posted: "r86400"
+    location_postfilter: false
+  # Gulf: smaller markets, so up to the last 7 days.
+  - keywords: "ai engineer"
+    location: "United Arab Emirates"
+    time_posted: "r604800"
+    location_postfilter: false
+  - keywords: "data engineer"
+    location: "United Arab Emirates"
+    time_posted: "r604800"
+    location_postfilter: false
+  - keywords: "ai engineer"
+    location: "Qatar"
+    time_posted: "r604800"
+    location_postfilter: false
+  - keywords: "data engineer"
+    location: "Qatar"
+    time_posted: "r604800"
+    location_postfilter: false
+  # Türkiye last.
+  - keywords: "ai engineer"
+    location: "Türkiye"
+    time_posted: "r604800"
+  - keywords: "yapay zeka mühendisi"
+    location: "Türkiye"
+    time_posted: "r604800"
+  - keywords: "data engineer"
+    location: "Türkiye"
+    time_posted: "r604800"
+  - keywords: "veri mühendisi"
+    location: "Türkiye"
+    time_posted: "r604800"
+
+# After scraping: drop jobs whose card location line matches none of these substrings.
+# Case-insensitive. Remote-only rows with no city/country may be excluded — add tokens if needed.
+location_postfilter:
+  - "türkiye"
+  - "turkey"
+  - "istanbul"
+  - "ankara"
+  - "izmir"
+  - "bursa"
+  - "antalya"
+  - "gaziantep"
+  - "konya"
+  - "adana"
+  - "mersin"
+  - "kocaeli"
+  - "eskisehir"
+  - "trabzon"
+
+
+# ── Pre-filter Rules ─────────────────────────────────────────
+# Jobs must contain at least ONE of `must_have_any` (case-insensitive).
+# Jobs containing ANY `deal_breakers` term are immediately rejected.
+
+must_have_any:
+  - data engineer
+  - veri mühendisi
+  - veri mühendisliği
+  - business intelligence
+  - data analyst
+  - data scientist
+  - machine learning
+  - mlops
+  - analytics engineer
+  - ai engineer
+  - data analytics
+  - etl
+  - data pipeline
+  - data platform
+  - veri analisti
+  - veri bilimci
+  - data warehouse
+  - data infrastructure
+  - data
+  - ai
+  - yapay zeka
+  - veri
+  - analytics
+  - iş zekası
+
+# Checked in the title AND the description, so only terms that rule a job out wherever they
+# appear. Seniority words (staff, principal, director, head of, junior, ...) are checked on the
+# title only (sources.title_deal_breakers): descriptions name them all the time ("reports to the
+# Head of Data", the poster's own title), which dropped 137 good jobs before 2026-12-03.
+deal_breakers:
+  - new grad
+  - yeni mezun
+  - security clearance
+  - unpaid
+
+# ── Other sources (src/sources) ───────────────────────────────
+# Public job APIs and company career boards, next to LinkedIn. Every posting must pass:
+# an AI / data engineer title, title deal-breakers, age <= max_posting_age_days, and a location
+# check (Türkiye / remote open to Türkiye-EMEA-worldwide / Europe / US only with visa).
+sources:
+  max_posting_age_days: 14
+  max_new_per_source: 40
+  himalayas:
+    queries: ["data engineer", "ai engineer"]
+    country: "Turkey"                   # jobs open to Türkiye plus worldwide ones
+    max_pages: 5                        # 20 jobs a page, newest first
+  remotive:
+    enabled: false                      # off 2026-12-03: no job kept since 2026-12-02
+    queries: ["data engineer", "ai engineer"]
+  arbeitnow:
+    pages: 10                           # visa_sponsorship=true, 100 a page; stops at the last page
+  weworkremotely:
+    categories: [remote-back-end-programming-jobs, remote-full-stack-programming-jobs,
+                 remote-devops-sysadmin-jobs, all-other-remote-jobs]
+  jobicy:
+    tags: ["data engineer", "ai engineer"]
+    geos: [anywhere, emea, europe, uk, turkiye]   # regions that can hire from Türkiye, in one search
+    industries: [data-science, engineering]
+  landingjobs:
+    enabled: false                      # off 2026-12-03: 403 from GitHub; members-only apply
+    pages: 4                            # 50 open jobs a page
+  relocateme:                           # jobs with a relocation package; you apply on the site
+    enabled: false                      # off 2026-12-03: no job kept since 2026-12-02
+    max_job_pages: 30                   # pages opened per run, only titles that look wanted
+  hn:
+    enabled: true
+  remoteok:                             # latest ~100 remote jobs (remoteok.com/api)
+    enabled: true
+  workingnomads:                        # title search per query (workingnomads.com/jobsapi/_search)
+    queries: ["data engineer", "ai engineer"]
+  jobspresso:                           # remote jobs, RSS search per query; apply goes to the employer
+    queries: ["data engineer", "ai engineer"]
+  # Indeed searches the posting text, so these find the jobs that mention sponsorship. Sites:
+  # uk, germany, netherlands, ireland, united arab emirates, qatar, türkiye (JobSpy library).
+  indeed:
+    hours_old: 72
+    results_wanted: 30
+    searches:
+      - {term: '"data engineer" "visa sponsorship"', country: uk}
+      - {term: '"ai engineer" "visa sponsorship"', country: uk}
+      - {term: '"data engineer" "visa sponsorship"', country: ireland}
+      - {term: '"ai engineer" "visa sponsorship"', country: ireland}
+      - {term: '"data engineer" "visa sponsorship"', country: netherlands}
+      - {term: '"ai engineer" "visa sponsorship"', country: netherlands}
+      - {term: '"data engineer" "visa sponsorship"', country: germany}
+      - {term: '"ai engineer" "visa sponsorship"', country: germany}
+      - {term: data engineer, country: united arab emirates}
+      - {term: ai engineer, country: united arab emirates}
+      - {term: data engineer, country: qatar}
+      - {term: ai engineer, country: qatar}
+      - {term: data engineer, country: türkiye}
+      - {term: ai engineer, country: türkiye}
+  # Bayt: the Gulf's main board; the employer arranges the work visa there. You apply on Bayt.
+  bayt:
+    enabled: false                      # off 2026-12-03: 403 from GitHub (needs a proxy)
+    hours_old: 72
+    results_wanted: 30
+    searches:
+      - {term: data engineer, location: UAE}
+      - {term: ai engineer, location: UAE}
+      - {term: data engineer, location: Qatar}
+      - {term: ai engineer, location: Qatar}
+  # Board tokens as they appear in the career page URL. Checked 2026-12-02 (all answered).
+  ats:
+    enabled: false                      # off 2026-12-03: owner's call
+    greenhouse: [anthropic, databricks, datadog, gitlab, elastic, cloudflare, mongodb,
+                 grafanalabs, canonical, n26, vercel, stripe, adyen, contentful, celonis,
+                 helsing, airbnb, samsara, twilio, wolt, scaleai, fivetran, starburst, pagerduty]
+    lever: [palantir]
+    ashby: [openai, cohere, langchain, n8n, posthog, supabase, elevenlabs, airbyte, synthesia,
+            weaviate, pinecone, modal, replit, prefect, perplexity, notion, linear, ramp, vanta,
+            zapier, hightouch, motherduck, deepl, lovable, sierra]
+
+# ── Company Blacklist ─────────────────────────────────────────
+# Jobs from these companies are silently skipped (substring match).
+company_blacklist:
+  - turing

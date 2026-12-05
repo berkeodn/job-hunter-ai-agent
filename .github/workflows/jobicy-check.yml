@@ -1,0 +1,56 @@
+name: Jobicy link check
+
+# Manual: finds the employer's link of one Jobicy job with the saved Jobicy session, by code only
+# (no AI, no application, nothing saved), and logs what the page offered. For tuning the resolver
+# (src/applicant/jobicy_link.py) without pressing Retry in Telegram.
+on:
+  workflow_dispatch:
+    inputs:
+      job_url:
+        description: "A Jobicy job page (https://jobicy.com/jobs/<id>-<slug>)"
+        required: true
+
+# Shares the runner, the venv and the session with apply.yml: never at the same time.
+concurrency:
+  group: auto-apply
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: self-hosted
+    timeout-minutes: 10
+    env:
+      JOB_FINDER_DESKTOP: "C:/Users/Berke/Desktop/job_finder"
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+        with:
+          clean: false
+
+      - name: Setup venv and install dependencies
+        run: |
+          if (-not (Test-Path "venv")) { python -m venv venv }
+          venv\Scripts\Activate.ps1
+          $hash = (Get-FileHash requirements.txt -Algorithm MD5).Hash
+          $marker = "venv\.deps_$hash"
+          if (-not (Test-Path $marker)) {
+            python -m pip install -q -r requirements.txt
+            python -m playwright install chromium
+            New-Item -Path $marker -ItemType File -Force | Out-Null
+          }
+
+      - name: Copy Jobicy session
+        run: |
+          $src = Join-Path $env:JOB_FINDER_DESKTOP "jobicy_session.json"
+          if (-not (Test-Path $src)) { Write-Host "No Jobicy session saved (save_site_session.py jobicy)"; exit 1 }
+          Copy-Item $src -Destination "jobicy_session.json" -Force
+
+      - name: Find the employer link
+        env:
+          JOB_URL: ${{ github.event.inputs.job_url }}
+        run: |
+          venv\Scripts\Activate.ps1
+          python -m src.applicant.jobicy_link "$env:JOB_URL"

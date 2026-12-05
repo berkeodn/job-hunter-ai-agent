@@ -1,0 +1,27 @@
+name: Keep scheduled workflows enabled
+
+# GitHub disables scheduled workflows in a public repo after 60 days without commits
+# (Auto Apply Runner was disabled this way on 2026-09-13). Re-enabling them through the
+# API twice a month keeps them alive without commits.
+on:
+  schedule:
+    - cron: "17 4 1,15 * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Re-enable scheduled workflows
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          for wf in scrape.yml apply.yml keepalive.yml; do
+            gh api -X PUT "repos/$REPO/actions/workflows/$wf/enable"
+            echo "enabled: $wf"
+          done

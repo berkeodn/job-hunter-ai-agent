@@ -1,0 +1,81 @@
+# A made-up person with the same shape as private/cv.yaml.
+header:
+  name: Test Person
+  headline: Data Engineer | AI Engineer
+  contacts:
+    - text: Testville, Nowhere
+    - text: test@example.com
+      link: mailto:test@example.com
+    - text: linkedin.com/in/test-person
+      link: https://www.linkedin.com/in/test-person/
+
+summary: >-
+  Data Engineer with 5 years of experience building data pipelines on AWS. At Acme, I build
+  ETL jobs and LLM tools for analysts.
+
+experience:
+  - company: Acme Analytics
+    location: Testville (Remote)
+    roles:
+      - title: Data Engineer
+        dates: May 2023 – Present
+        bullets:
+          - id: acme-etl
+            text: Built ETL pipelines in Python and Apache Spark that load 2M rows a day into Amazon Redshift.
+          - id: acme-llm
+            text: Built an internal LLM assistant (FastAPI, LangGraph) that answers analysts' questions in plain English.
+          - id: acme-dbt
+            text: Moved 40 reports to dbt models, cutting report build time by 30%.
+          - id: acme-iac
+            text: Managed AWS infrastructure with Terraform across three accounts.
+  - company: Beta Bank
+    location: Testcity
+    roles:
+      - title: Data Scientist
+        dates: June 2020 – April 2023
+        bullets:
+          - id: beta-churn
+            text: Built a churn model on 1M customers that reduced churn by 5%.
+          - id: beta-fraud
+            text: Retrained fraud models monthly with PL/SQL feature pipelines.
+      - title: Intern
+        dates: January 2020 – May 2020
+        bullets:
+          - id: beta-mart
+            text: Built a data mart that cut model development time by 25%.
+
+skills:
+  - group: Data Engineering
+    items: [Python, SQL, Apache Spark (PySpark), Amazon Redshift, dbt, Apache Airflow]
+  - group: AI / LLM
+    items: [LLM agents, LangGraph, FastAPI, prompt engineering]
+  - group: Cloud
+    items: ["AWS (Lambda, S3, IAM)", Terraform, Docker]
+
+projects:
+  - id: proj-bot
+    name: Chat Bot
+    stack: Python, Telegram
+    text: a personal assistant on Telegram.
+  - id: proj-maps
+    name: Map Tiles
+    link: https://github.com/example/map-tiles
+    stack: Rust, PostGIS
+    text: a tile server for offline maps.
+  - id: proj-cve
+    name: CVE Feed
+    link: https://github.com/example/cve-feed
+    stack: Python, PostgreSQL
+    text: a pipeline that normalizes public CVE data.
+
+education:
+  - school: Test University
+    degree: Bachelor of Science in Physics
+    location: Testcity
+    details: "GPA: 3.5/4.00"
+    dates: September 2015 – June 2019
+
+certifications:
+  - AWS Certified Data Engineer – Associate | Amazon Web Services (AWS) | 2025
+
+languages: Testish (Native), English (Advanced)

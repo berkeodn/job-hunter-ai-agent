@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Apply: Data Engineer</title>
+<style>
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .field { margin: 8px 0; }
+  .error { color: red; }
+  [role="listbox"] { border: 1px solid #ccc; }
+  [role="option"] { padding: 2px; cursor: pointer; }
+</style>
+</head>
+<body>
+<header><input type="search" placeholder="Search jobs"></header>
+<h1>Data Engineer</h1>
+<p>We are hiring. Join us!</p>
+<form id="application" novalidate>
+  <div class="field"><label for="first_name">First Name *</label><input id="first_name" name="first_name" required></div>
+  <div class="field"><label for="last_name">Last Name *</label><input id="last_name" name="last_name" required></div>
+  <div class="field"><label for="email">Email *</label><input id="email" type="email" name="email" required></div>
+  <div class="field"><label for="phone">Phone</label><input id="phone" type="tel" name="phone"></div>
+  <div class="field"><label for="linkedin">LinkedIn Profile</label><input id="linkedin" name="urls[LinkedIn]"></div>
+  <div class="field"><label for="resume">Resume/CV *</label><input id="resume" class="visually-hidden" type="file" name="resume" required></div>
+  <div class="field"><label for="cover">Cover Letter</label><input id="cover" class="visually-hidden" type="file" name="cover"></div>
+  <div class="field">
+    <label for="country">Country *</label>
+    <select id="country" name="country" required>
+      <option value="">Select...</option><option value="TR">Turkey</option><option value="DE">Germany</option>
+    </select>
+  </div>
+  <fieldset class="field">
+    <legend>Will you now or in the future require visa sponsorship? *</legend>
+    <label><input type="radio" name="sponsorship" value="yes" required> Yes</label>
+    <label><input type="radio" name="sponsorship" value="no"> No</label>
+  </fieldset>
+  <fieldset class="field">
+    <legend>Which of these do you use daily?</legend>
+    <label><input type="checkbox" name="stack" value="py"> Python</label>
+    <label><input type="checkbox" name="stack" value="go"> Go</label>
+    <label><input type="checkbox" name="stack" value="sql"> SQL</label>
+  </fieldset>
+  <div class="field">
+    <div class="label">Where could you be based?</div>
+    <div><label><input type="checkbox" name="base_uk"> United Kingdom</label></div>
+    <div><label><input type="checkbox" name="base_de"> Germany</label></div>
+  </div>
+  <div class="field">
+    <label for="loc">Location (city)</label>
+    <input id="loc" role="combobox" aria-autocomplete="list" aria-controls="loc-list" autocomplete="off">
+    <div id="loc-list" role="listbox" hidden></div>
+  </div>
+  <div class="field"><label for="why">Why do you want to join us?</label><textarea id="why" name="why"></textarea></div>
+  <div class="field"><label><input type="checkbox" id="consent" name="consent" required> I agree to the privacy policy *</label></div>
+  <div class="field"><label><input type="checkbox" id="alerts" name="alerts"> Email me about future jobs</label></div>
+  <div id="errors" class="error" role="alert"></div>
+  <button type="submit">Submit application</button>
+</form>
+<script>
+  const cities = ["Ankara, Turkey", "Istanbul, Turkey", "Berlin, Germany"];
+  const loc = document.getElementById("loc");
+  const list = document.getElementById("loc-list");
+  function show(items) {
+    list.innerHTML = "";
+    items.forEach((c) => {
+      const o = document.createElement("div");
+      o.setAttribute("role", "option");
+      o.textContent = c;
+      o.addEventListener("click", () => { loc.value = c; list.hidden = true; });
+      list.appendChild(o);
+    });
+    list.hidden = items.length === 0;
+  }
+  loc.addEventListener("focus", () => show(cities));
+  loc.addEventListener("input", () => show(cities.filter((c) => c.toLowerCase().includes(loc.value.toLowerCase()))));
+  loc.addEventListener("keydown", (e) => { if (e.key === "Escape") list.hidden = true; });
+
+  document.getElementById("application").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const missing = [];
+    for (const name of ["first_name", "last_name", "email", "country"]) if (!f[name].value) missing.push(name);
+    if (!f.resume.files.length) missing.push("resume");
+    if (!f.querySelector("input[name=sponsorship]:checked")) missing.push("sponsorship");
+    if (!f.consent.checked) missing.push("consent");
+    if (missing.length) {
+      document.getElementById("errors").textContent = "Please fill: " + missing.join(", ");
+      return;
+    }
+    window.submitted = {
+      first: f.first_name.value, last: f.last_name.value, email: f.email.value, phone: f.phone.value,
+      linkedin: f["urls[LinkedIn]"].value, resume: f.resume.files[0].name, cover: f.cover.files.length,
+      country: f.country.value, sponsorship: f.querySelector("input[name=sponsorship]:checked").value,
+      stack: Array.from(f.querySelectorAll("input[name=stack]:checked")).map((x) => x.value),
+      loc: loc.value, why: f.why.value, consent: f.consent.checked, alerts: f.alerts.checked,
+      base: ["base_uk", "base_de"].filter((n) => f[n].checked),
+    };
+    document.body.innerHTML = "<h1>Thank you for applying!</h1><p>We will be in touch.</p>";
+  });
+</script>
+</body>
+</html>

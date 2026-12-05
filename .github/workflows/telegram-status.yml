@@ -1,0 +1,31 @@
+name: Telegram status
+
+# Read-only look at the bot's update queue, for when Apply presses seem to get lost: is a
+# webhook set, how many updates wait, and when the waiting Apply presses' messages were sent.
+# getUpdates without an offset never marks updates read. Job ids are not printed: the logs of
+# this public repo are public.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Webhook and waiting updates
+        env:
+          TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: |
+          set -euo pipefail
+          api="https://api.telegram.org/bot${TOKEN}"
+          echo "== getWebhookInfo"
+          curl -fsS "$api/getWebhookInfo" | jq '{webhook_set: (.result.url != ""), pending_update_count: .result.pending_update_count, last_error_message: .result.last_error_message, last_error_date: ((.result.last_error_date // 0) | todate)}'
+          echo "== waiting updates (not marked read)"
+          curl -fsS "$api/getUpdates?timeout=0" | jq -r '
+            .result
+            | "total=\(length) apply_presses=\([.[] | select(.callback_query.data // "" | startswith("apply:"))] | length)",
+              (.[] | "update \(.update_id): "
+                + (if .callback_query then "button press (" + ((.callback_query.data // "") | split(":")[0]) + ")" else (keys - ["update_id"] | join(",")) end)
+                + ", message sent " + ((.callback_query.message.date // .message.date // 0) | todate))'

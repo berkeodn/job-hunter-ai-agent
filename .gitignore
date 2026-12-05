@@ -1,0 +1,22 @@
+__pycache__/
+*.pyc
+.env
+.venv/
+venv/
+jobs.db
+jobs.db.scrape-artifact
+# Written next to jobs.db by the Telegram ingest on every run
+ingest_features.json
+.workflow_watchdog
+ingest_features.json.tmp
+screenshots/
+linkedin_session.json
+*_session.json
+/test_*.py
+logs/
+_apply_backup.json
+_local_sync_apply_backup.json
+
+# Personal files: only the encrypted *.enc copies are committed
+private/*
+!private/*.enc

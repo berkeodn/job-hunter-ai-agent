@@ -1,0 +1,34 @@
+name: LLM provider probe
+
+# Manual: what each candidate model on NVIDIA's free API can do for the apply agent (tool call,
+# JSON output, image input, a prompt the size of one agent step). Synthetic prompts only: no
+# personal data, no job. Needs the repository secret NVIDIA_API_KEY; the key is never printed.
+on:
+  workflow_dispatch:
+    inputs:
+      models:
+        description: "Model ids separated by spaces (empty = the candidates in src/llm_probe.py)"
+        required: false
+        default: ""
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install httpx
+        run: pip install -q "httpx>=0.27"
+
+      - name: Probe
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          MODELS: ${{ github.event.inputs.models }}
+        run: python -m src.llm_probe $MODELS

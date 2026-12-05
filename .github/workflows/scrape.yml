@@ -1,0 +1,90 @@
+name: Job Hunter Pipeline
+
+on:
+  schedule:
+    # Every 6 hours (4 times/day), at :17 past: GitHub delays or drops scheduled runs at the top
+    # of the hour under load (on "0 */6" only 1-3 runs a day started, 2026-11-28..12-02). None started
+    # after the repo rename, so the Desktop ingest starts this when the last run is 6.5 h old.
+    - cron: "17 */6 * * *"
+  workflow_dispatch: # Allow manual trigger
+    inputs:
+      score_limit:
+        description: "Max jobs to score this run (empty = config default)"
+        required: false
+        default: ""
+      db_run_id:
+        description: "Start from the jobs-db artifact of this run id (empty = the last scrape run's)"
+        required: false
+        default: ""
+
+# One run at a time: each run downloads the last DB and uploads its own, so two overlapping runs
+# (a manual one and a scheduled one) would drop each other's scores and notify twice.
+concurrency:
+  # Kept from before the rename: a run started on an older commit holds this group.
+  group: job-finder-pipeline
+  cancel-in-progress: false
+
+jobs:
+  find-jobs:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      # A new repository has no scrape artifact yet: start it once with db_run_id set to an apply run,
+      # whose artifact is the Desktop database. Empty, the action looks in this workflow's runs.
+      - name: Download previous DB
+        uses: dawidd6/action-download-artifact@v6
+        with:
+          name: jobs-db
+          path: .
+          search_artifacts: true
+          run_id: ${{ github.event.inputs.db_run_id }}
+          if_no_artifact_found: warn
+
+      # The artifact is jobs.db.enc (the repo is public: src/db_artifact.py), or a plain jobs.db
+      # uploaded before encryption; with neither, the pipeline starts an empty database.
+      - name: Open previous DB
+        env:
+          PRIVATE_FILES_KEY: ${{ secrets.PRIVATE_FILES_KEY }}
+        run: python -m src.db_artifact open . jobs.db
+
+      - name: Run pipeline
+        # Safety net: the score stage stops itself after 45 minutes (scoring_time_budget_s); the DB
+        # is uploaded either way (if: always()).
+        timeout-minutes: 120
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          # Empty on scheduled runs; config.py ignores empty variables.
+          GEMINI_MAX_PER_RUN: ${{ github.event.inputs.score_limit }}
+        run: python -m src.main
+
+      # Skipped when there is no jobs.db (the DB did not open): nothing is uploaded, and the next run
+      # takes the last good artifact.
+      - name: Seal DB artifact (encrypted)
+        if: always()
+        env:
+          PRIVATE_FILES_KEY: ${{ secrets.PRIVATE_FILES_KEY }}
+        run: |
+          if [ -f jobs.db ]; then python -m src.db_artifact seal jobs.db jobs.db.enc; fi
+
+      - name: Upload DB artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jobs-db
+          path: jobs.db.enc
+          retention-days: 90
+          overwrite: true

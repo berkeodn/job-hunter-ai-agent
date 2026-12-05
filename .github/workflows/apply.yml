@@ -1,0 +1,222 @@
+name: Auto Apply Runner
+
+on:
+  schedule:
+    # :07 and :37, off the top of the hour, where GitHub drops the most scheduled runs. The Telegram ingest
+    # also starts this workflow after a press and when jobs wait for an hour (workflow_watchdog.py).
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+    inputs:
+      test_url:
+        description: "Direct job URL to test (overrides everything else)"
+        required: false
+        default: ""
+      dry_run:
+        description: "Form engine (Greenhouse/Lever/Ashby/Workable): fill the form but do not submit"
+        required: false
+        type: boolean
+        default: false
+
+# While the PC is off, scheduled runs queue up; keep at most one waiting.
+concurrency:
+  group: auto-apply
+  cancel-in-progress: false
+
+jobs:
+  auto-apply:
+    runs-on: self-hosted
+    # Telegram + sync_then_ingest update this file; runner and all Python DB steps use it via DB_URL.
+    env:
+      JOB_FINDER_DESKTOP: "C:/Users/Berke/Desktop/job_finder"
+      DB_URL: "sqlite:///C:/Users/Berke/Desktop/job_finder/jobs.db"
+      # Tailored CVs and letters, one folder per job: outside the workspace so checkout cleaning keeps them,
+      # under the gitignored private/. Never uploaded as artifacts.
+      TAILORED_DOCS_DIR: "C:/Users/Berke/Desktop/job_finder/private/generated"
+    defaults:
+      run:
+        shell: powershell
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+        with:
+          clean: false
+
+      - name: Setup venv and install dependencies
+        run: |
+          if (-not (Test-Path "venv")) { python -m venv venv }
+          venv\Scripts\Activate.ps1
+          $hash = (Get-FileHash requirements.txt -Algorithm MD5).Hash
+          $marker = "venv\.deps_$hash"
+          if (-not (Test-Path $marker)) {
+            python -m pip install -q -r requirements.txt
+            python -m playwright install chromium
+            New-Item -Path $marker -ItemType File -Force | Out-Null
+          } else {
+            Write-Host "Dependencies already up to date, skipping install"
+          }
+
+      # private/profile.private.yaml + private/cv.pdf from their encrypted copies.
+      # Also masks address / date of birth / salary in the rest of this job's logs.
+      - name: Decrypt personal files
+        env:
+          PRIVATE_FILES_KEY: ${{ secrets.PRIVATE_FILES_KEY }}
+        run: |
+          venv\Scripts\Activate.ps1
+          python -m src.private_files decrypt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Copy and clean LinkedIn session if available
+        run: |
+          $src = Join-Path $env:JOB_FINDER_DESKTOP "linkedin_session.json"
+          if (Test-Path $src) {
+            Copy-Item $src -Destination "linkedin_session.json" -Force
+            venv\Scripts\Activate.ps1
+            python -c "import json; p='linkedin_session.json'; d=json.loads(open(p,encoding='utf-8').read()); [c.pop('partitionKey',None) or c.pop('_crHasCrossSiteAncestor',None) for c in d.get('cookies',[])]; open(p,'w',encoding='utf-8').write(json.dumps(d))"
+            Write-Host "LinkedIn session loaded and cleaned"
+          } else {
+            Write-Host "No saved session found - login will be required"
+          }
+
+      - name: Copy Jobicy session if available
+        run: |
+          $src = Join-Path $env:JOB_FINDER_DESKTOP "jobicy_session.json"
+          if (Test-Path $src) {
+            Copy-Item $src -Destination "jobicy_session.json" -Force
+            Write-Host "Jobicy session loaded"
+          } else {
+            Write-Host "No Jobicy session saved (save_site_session.py jobicy)"
+          }
+
+      - name: Check for desktop jobs.db
+        id: desktop_db
+        run: |
+          $p = Join-Path $env:JOB_FINDER_DESKTOP "jobs.db"
+          if (Test-Path $p) {
+            Write-Host "Desktop jobs.db exists: $p"
+            Add-Content -Path $env:GITHUB_OUTPUT -Value "exists=true"
+          } else {
+            Write-Host "No desktop jobs.db - will download jobs-db artifact"
+            Add-Content -Path $env:GITHUB_OUTPUT -Value "exists=false"
+          }
+
+      # One export: merge/restore use this after artifact (if any) replaces desktop.
+      - name: Backup apply statuses from desktop DB
+        run: |
+          $deskDb = Join-Path $env:JOB_FINDER_DESKTOP "jobs.db"
+          if (Test-Path $deskDb) {
+            venv\Scripts\Activate.ps1
+            python -c "from src.db.database import init_db, get_session; from src.db.apply_backup_merge import apply_backup_rows; import json; init_db(); s = get_session(); rows = apply_backup_rows(s); open('_apply_backup.json','w',encoding='utf-8').write(json.dumps(rows)); print('apply backup:', len(rows), 'rows'); s.close()"
+          } else {
+            Write-Host "Skip backup (no desktop DB yet)"
+          }
+
+      - name: Download latest jobs.db artifact
+        if: ${{ steps.desktop_db.outputs.exists != 'true' }}
+        uses: dawidd6/action-download-artifact@v6
+        with:
+          name: jobs-db
+          path: .
+          search_artifacts: true
+          workflow_search: true
+          if_no_artifact_found: warn
+
+      # jobs.db.enc, or a plain jobs.db uploaded before encryption: src/db_artifact.py opens either.
+      - name: Sync downloaded artifact jobs.db to desktop
+        if: ${{ steps.desktop_db.outputs.exists != 'true' }}
+        env:
+          PRIVATE_FILES_KEY: ${{ secrets.PRIVATE_FILES_KEY }}
+        run: |
+          venv\Scripts\Activate.ps1
+          python -m src.db_artifact open . (Join-Path $env:JOB_FINDER_DESKTOP "jobs.db")
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Restore apply statuses and normalize DB
+        run: |
+          venv\Scripts\Activate.ps1
+          python -c "from src.db.database import init_db, get_session; from src.db.apply_backup_merge import restore_apply_statuses_from_backup; init_db(); s = get_session(); print(restore_apply_statuses_from_backup(s, merged_backup=True)); s.close()"
+
+      - name: Verify DB exists
+        run: |
+          venv\Scripts\Activate.ps1
+          python -c "from src.db.database import init_db, get_session; from src.db.models import Job; init_db(); s = get_session(); print(f'Jobs in DB: {s.query(Job).count()}'); s.close()"
+
+      - name: Insert test URL as approved job
+        if: ${{ github.event.inputs.test_url != '' }}
+        # Passed through the environment, never pasted into the command: the input is free text.
+        env:
+          TEST_URL: ${{ github.event.inputs.test_url }}
+        run: |
+          venv\Scripts\Activate.ps1
+          python -c "import os; from src.db.database import init_db, get_session; from src.db.models import Job; init_db(); s = get_session(); url=os.environ['TEST_URL']; j = s.query(Job).filter(Job.url == url).first(); j = j or Job(job_id='test_'+str(hash(url))[-8:], title='Test Job', company='Test', url=url, passed_prefilter=True, match_score=99); j.apply_status='approved'; j.applied_at=None; s.merge(j); s.commit(); print(f'Ready to apply: {j.title} @ {j.company} -> {url}'); s.close()"
+
+      - name: Count pending apply jobs (URL dedup)
+        id: pending_apply
+        run: |
+          venv\Scripts\Activate.ps1
+          python -c "import os; from src.applicant.runner import pending_apply_job_count; n = pending_apply_job_count(); open(os.environ['GITHUB_OUTPUT'],'a',encoding='utf-8').write('count='+str(n)+chr(10)); print('pending_after_dedup', n)"
+
+      - name: Run auto-apply
+        if: ${{ steps.pending_apply.outputs.count != '0' }}
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          LINKEDIN_EMAIL: ${{ secrets.LINKEDIN_EMAIL }}
+          LINKEDIN_PASSWORD: ${{ secrets.LINKEDIN_PASSWORD }}
+          APPLICANT_EMAIL: ${{ secrets.APPLICANT_EMAIL }}
+          APPLICANT_PHONE: ${{ secrets.APPLICANT_PHONE }}
+          IMAP_PASSWORD: ${{ secrets.IMAP_PASSWORD }}
+          HEADLESS: "true"
+          FORM_FILL_DRY_RUN: ${{ github.event.inputs.dry_run == 'true' }}
+          PYTHONIOENCODING: "utf-8"
+        run: |
+          venv\Scripts\Activate.ps1
+          python -m src.applicant.runner
+
+      # Screenshots and the agent's conversation, encrypted (the repo is public): src/debug_bundle.py.
+      - name: Pack debug bundle (encrypted)
+        if: ${{ always() && steps.pending_apply.outputs.count != '0' }}
+        env:
+          PRIVATE_FILES_KEY: ${{ secrets.PRIVATE_FILES_KEY }}
+        run: |
+          venv\Scripts\Activate.ps1
+          python -m src.debug_bundle pack screenshots debug-bundle.enc
+
+      - name: Upload debug bundle
+        id: debug_bundle
+        if: ${{ always() && steps.pending_apply.outputs.count != '0' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: debug-bundle
+          path: debug-bundle.enc
+          retention-days: 7
+          if-no-files-found: ignore
+
+      # The checkout keeps untracked files (clean: false): without this the folder grows run after run.
+      - name: Empty screenshots folder
+        if: ${{ always() && steps.debug_bundle.outcome == 'success' }}
+        run: |
+          venv\Scripts\Activate.ps1
+          python -m src.debug_bundle empty screenshots
+          Remove-Item debug-bundle.enc -ErrorAction SilentlyContinue
+
+      # The repo is public, so artifacts are open to every signed-in GitHub user: the database (which
+      # jobs were applied to) leaves the runner only encrypted with PRIVATE_FILES_KEY (src/db_artifact.py).
+      - name: Seal DB artifact (encrypted)
+        if: always()
+        env:
+          PRIVATE_FILES_KEY: ${{ secrets.PRIVATE_FILES_KEY }}
+        run: |
+          venv\Scripts\Activate.ps1
+          python -m src.db_artifact seal (Join-Path $env:JOB_FINDER_DESKTOP "jobs.db") jobs.db.enc
+
+      - name: Upload DB artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jobs-db
+          path: jobs.db.enc
+          retention-days: 90
+          overwrite: true

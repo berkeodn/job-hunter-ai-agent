@@ -1,0 +1,27 @@
+/* The owner's CV layout, measured from the Word export: A4, 0.5in margins, Spectral 10pt on a
+   15.15pt line, SemiBold for names and headings, bullet text at 1in. Fonts are added as @font-face
+   data URLs by render.py. */
+@page { size: A4; margin: 36pt; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { font-family: "Spectral", serif; font-size: 10pt; line-height: 15.15pt; color: #000;
+       -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+b, strong, .strong { font-weight: 600; }
+a { color: #0000ee; text-decoration: underline; }
+header { text-align: center; }
+header .name, header .headline { font-weight: 600; }
+h2 { font-size: 10pt; font-weight: 600; text-transform: uppercase; margin: 2.2pt 0 0; padding: 0 0 1pt;
+     border-bottom: 1pt solid #000; margin-bottom: 2pt; break-after: avoid; }
+section { margin: 0; }
+.row { display: flex; justify-content: space-between; gap: 12pt; break-after: avoid; }
+.row > :first-child { flex: 1 1 auto; }
+.row > :last-child { flex: 0 0 auto; text-align: right; }
+.justify { text-align: justify; }
+ul { list-style: none; margin: 0; padding: 0 0 0 36pt; }
+li { position: relative; text-align: justify; break-inside: avoid; }
+li::before { content: "\2022"; position: absolute; left: -19.4pt; }
+.skills p, .plain p { margin: 0; }
+.letter { font-size: 11pt; line-height: 16.5pt; }
+.letter header { margin-bottom: 18pt; }
+.letter .date { margin: 0 0 14pt; }
+.letter p { margin: 0 0 10pt; }

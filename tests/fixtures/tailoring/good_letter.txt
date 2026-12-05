@@ -1,0 +1,7 @@
+I'd like to apply for the LLM Engineer role at Northwind. Your posting talks about giving support teams answers from internal documents in seconds, and that is close to what I have been building for analysts at Acme Analytics over the past two years.
+
+At Acme I built an internal LLM assistant with FastAPI and LangGraph that answers analysts' questions in plain English, so they no longer wait on the data team for simple lookups. Before that I wrote the ETL pipelines in Python and Apache Spark that load 2M rows a day into Amazon Redshift, which taught me that a model is only as good as the data under it. I also moved 40 reports to dbt models and cut their build time by 30%.
+
+What draws me to Northwind is the plan to run retrieval over your own product manuals instead of shipping a generic chatbot. That kind of work lives or dies on careful evaluation and clean pipelines, and it is the part of the job I enjoy most. At Beta Bank I learned to judge models by real outcomes rather than offline scores: a churn model I built on 1M customers reduced churn by 5%, and the habit of checking results against the business stuck with me.
+
+I can start after a one-month notice period and I'm happy to talk whenever it suits you. Thank you for reading, and I hope to hear from you.

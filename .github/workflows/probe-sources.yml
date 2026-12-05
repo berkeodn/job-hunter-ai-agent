@@ -1,0 +1,33 @@
+name: Probe job sources
+
+# Manual check of the job sources from GitHub's machines (where the scrape runs): counts, how many
+# pass the filters, and where apply links land. Prints hosts and counts only, never a job.
+on:
+  workflow_dispatch:
+    inputs:
+      sources:
+        description: "Source names separated by spaces (empty = every source, plus hiringcafe)"
+        required: false
+        default: ""
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Probe
+        env:
+          SOURCES: ${{ github.event.inputs.sources }}
+        run: python -m src.sources.probe $SOURCES
