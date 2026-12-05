@@ -153,7 +153,7 @@ the employer's link only to members.
 scheduled task (every 2 minutes, hidden). Its log is `logs\sync-then-ingest-latest.log`.
 
 **11. Run it once**: **Actions → Job Hunter Pipeline → Run workflow**. The first jobs reach Telegram
-when the run ends, within about an hour.
+when the run ends, within about an hour and a half.
 
 ## Things you will want to change
 
@@ -185,7 +185,7 @@ Every limit is the owner's choice, not a requirement: change the values in `conf
 | `max_daily_applications` | 50 | applications sent in one UTC day |
 | `matches_per_country_day` | 5 | matches you can take per country in 24 hours; then that country is not scored again that day |
 | `scoring_per_country` | 20 | jobs scored per country in one run |
-| `gemini_max_per_run` | 100 | jobs scored in one run (four runs a day) |
+| `gemini_max_per_run` | 200 | jobs scored in one run (four runs a day) |
 | `score_threshold` | 60 | the score that counts as a match |
 | `rejected_notify_min_score` | 40 | below the threshold, still sent to Telegram from this score |
 | `notify_unclear_per_country_day` | 5 | matches abroad that say nothing about a visa, per country in 24 hours |

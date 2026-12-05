@@ -62,8 +62,10 @@ class Settings(BaseSettings):
     default_rate_limit: dict[str, int] = {"rpm": 5, "tpm": 250_000, "rpd": 20}
 
     # Scoring calls per run; a manual scrape run can lower it with the score_limit input. Measured
-    # 2026-12-02/03: ~3.4 jobs/min, so 500 ran for almost 3 hours; 100 take about half an hour.
-    gemini_max_per_run: int = 100
+    # 2026-12-02/03: ~3.4 jobs/min, so 500 ran for almost 3 hours; 200 take about an hour. 200 (owner,
+    # 2026-12-05; was 100): about 6% of scored jobs are matches the owner can take, so 100 a run gave
+    # ~6 of the ~50 a day the per-country goals ask for.
+    gemini_max_per_run: int = 200
     # Per country (priority.country_of): scoring stops once this many matches (score >=
     # score_threshold) were scored in the last 24 hours (owner's choice 2026-12-03: 5); 0 = no goal.
     matches_per_country_day: int = 5
@@ -72,8 +74,9 @@ class Settings(BaseSettings):
     # 10): runs scored 23-70 jobs, so 10 a country held back countries short of their 5 matches.
     scoring_per_country: int = 20
     # The score stage (reading pages before ranking included) starts no scoring call after this
-    # long (seconds); 0 = no limit.
-    scoring_time_budget_s: float = 2700
+    # long (seconds); 0 = no limit. 75 minutes leaves the scrape step (LinkedIn ~8 min before it,
+    # Telegram after it) inside its 120-minute timeout.
+    scoring_time_budget_s: float = 4500
     # Rank UK jobs at a licensed Skilled Worker sponsor (gov.uk register, ~10 MB CSV, read only
     # when a UK job waits) like jobs that offer a visa (src/matcher/uk_sponsors.py).
     uk_sponsor_register: bool = True
