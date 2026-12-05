@@ -31,7 +31,7 @@ were matches the owner could take, against 9 of 19 from Jobicy and 7 of 30 from 
 | Hacker News | The latest monthly "Ask HN: Who is hiring?" thread; `VISA` and `REMOTE` tags are read |
 | Greenhouse / Lever / Ashby | Career boards of the companies listed under `ats:` (board slug = the company part of the board URL). **Off since 2026-12-03** (`enabled: false` in `profile.yaml`): the owner's call. |
 | Remote OK | The latest ~100 remote jobs (`remoteok.com/api`); the card links to the job on Remote OK, as its terms ask |
-| Indeed | Searches of the posting text per country site: `"data engineer" "visa sponsorship"` in the UK, Ireland, the Netherlands and Germany; data / AI engineer in the UAE, Qatar and Türkiye. Posted in the last `hours_old` (72) hours, `results_wanted` (30) each. One failing search (blocked, changed page) only skips itself |
+| Indeed | Searches of the posting text per country site: `"data engineer" "visa sponsorship"` in the UK, Ireland, the Netherlands and Germany; data / AI engineer in the UAE, Qatar and Türkiye, plus BI developer and data analyst in Türkiye. Posted in the last `hours_old` (72) hours, `results_wanted` (30) each. One failing search (blocked, changed page) only skips itself |
 | Working Nomads | One title search per query on the site's own search (`workingnomads.com/jobsapi/_search`, newest 100 each, free); the employer's apply link when the job has one. If the search fails, the latest ~40 jobs of `api/exposed_jobs/` |
 | Jobspresso | Remote jobs, one RSS search per query (`jobspresso.co/?feed=job_feed`); for wanted titles the job page's "Apply for job" link (the employer's Lever, Greenhouse, ... page) becomes the apply link |
 

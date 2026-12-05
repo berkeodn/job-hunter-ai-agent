@@ -282,6 +282,10 @@ sources:
       - {term: ai engineer, country: qatar}
       - {term: data engineer, country: türkiye}
       - {term: ai engineer, country: türkiye}
+      # Probe 2026-12-05 (72 h): "bi developer" brought 3 Türkiye data/BI jobs; data/AI engineer
+      # and the Turkish terms only unrelated ones. Indeed Türkiye is thin; LinkedIn brings most.
+      - {term: bi developer, country: türkiye}
+      - {term: data analyst, country: türkiye}
   # Board tokens as they appear in the career page URL. Checked 2026-12-02 (all answered).
   ats:
     enabled: false                      # off 2026-12-03: owner's call
