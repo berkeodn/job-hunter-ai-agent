@@ -136,6 +136,28 @@ def test_relevance_puts_visa_offers_then_wanted_titles_then_the_newest_first() -
     assert ordered == [visa_analyst, wanted_new, wanted_old, lead, analyst, no_visa]
 
 
+def test_relevance_puts_other_sources_before_linkedin_once_visa_offers_are_first() -> None:
+    # The other sources bring few jobs, three times as often a match as LinkedIn's (2026-12-05):
+    # within a country they go first, right after the postings that offer a visa.
+    linkedin_visa = _job("Data Analyst", "Berlin, Germany")
+    linkedin_visa.description = "We offer visa sponsorship and relocation support."
+    linkedin_wanted = _job("Data Engineer", "Berlin, Germany")
+    board_old = _job("Data Analyst", "Berlin, Germany", source="arbeitnow", age_days=5)
+    board_refuses = _job("Data Engineer", "Berlin, Germany", source="arbeitnow")
+    board_refuses.description = "No visa sponsorship is available."
+    no_source = _job("Data Engineer", "Berlin, Germany", source=None, age_days=1)  # old rows: LinkedIn
+    ordered = sorted([linkedin_wanted, no_source, board_refuses, board_old, linkedin_visa],
+                     key=lambda job: relevance(job, ["data engineer"]))
+    assert ordered == [linkedin_visa, board_old, linkedin_wanted, no_source, board_refuses]
+
+
+def test_a_countrys_scoring_slots_reach_the_other_sources_before_more_linkedin() -> None:
+    linkedin = [_job(f"Data Engineer {i}", "Berlin, Germany") for i in range(5)]
+    board = _job("Data Engineer", "Berlin, Germany", source="himalayas", age_days=3)
+    picked = pick_per_country([*linkedin, board], 2, order=lambda job: relevance(job, ["data engineer"]))
+    assert picked[0] is board and len(picked) == 2
+
+
 def test_pick_per_country_uses_the_given_order_and_skips_full_countries() -> None:
     jobs = [_job("US old", "Austin, TX", age_days=2), _job("US new", "Austin, TX"), _job("DE", "Berlin, Germany")]
     picked = pick_per_country(jobs, 5, order=lambda job: job.title, skip={"germany"})

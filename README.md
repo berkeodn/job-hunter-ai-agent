@@ -174,6 +174,19 @@ Check these before you rely on it:
 - **Models**: `agent_models` and `letter_models` in `config.py`; `model_rate_limits` must match the
   free limits AI Studio shows for your own account.
 
+### Which jobs are scored first
+
+The free models score about 100 jobs a run, far fewer than LinkedIn alone finds, so the bot
+chooses:
+
+1. Jobs are grouped by country, plus Europe-wide, remote, unknown and Türkiye. The groups take
+   turns: countries abroad first, then remote, then Türkiye.
+2. Within a group: postings that offer a visa or relocation, then jobs from the other boards
+   before LinkedIn's (they are few and were a match three times as often), then the wanted titles,
+   then titles below lead or manager, then the newest.
+3. A group stops for the day once it has 5 matches you can take; the jobs left wait for later runs
+   for up to 7 days.
+
 ### Limits
 
 Every limit is the owner's choice, not a requirement: change the values in `config.py` (or

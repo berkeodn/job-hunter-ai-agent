@@ -109,14 +109,22 @@ def _visa(job: Job, sponsors: frozenset[str]) -> bool | None:
     return said
 
 
-def relevance(job: Job, preferred: Iterable[str] = (), sponsors: frozenset[str] = frozenset()) -> tuple[int, int, int, float]:
+def _is_linkedin(job: Job) -> bool:
+    return (job.source or "linkedin") == "linkedin"  # rows from before sources were kept are LinkedIn's
+
+
+def relevance(job: Job, preferred: Iterable[str] = (),
+              sponsors: frozenset[str] = frozenset()) -> tuple[int, int, int, int, float]:
     """Sort key within a country, before any scoring: a posting that offers visa sponsorship or
-    relocation first (one that rules it out last), then a wanted title (`preferred` roles and close
-    ones), then a title below lead / head / manager level, then the newest."""
+    relocation first (one that rules it out last), then the other sources before LinkedIn, then a
+    wanted title (`preferred` roles and close ones), then a title below lead / head / manager level,
+    then the newest. The other sources bring a few dozen jobs a day against LinkedIn's thousands, and
+    were a match three times as often (16% against 5%, 2026-12-03/05); ranked on equal terms, LinkedIn
+    took 89% of the scoring calls while theirs waited (owner, 2026-12-05)."""
     title = (job.title or "").lower()
     terms = (*_WANTED_TITLES, *(p.lower() for p in preferred))
     wanted = any(re.search(rf"(?<!\w){re.escape(term)}(?!\w)", title) for term in terms)
-    return (_VISA_RANK[_visa(job, sponsors)], 0 if wanted else 1,
+    return (_VISA_RANK[_visa(job, sponsors)], 1 if _is_linkedin(job) else 0, 0 if wanted else 1,
             1 if _SENIOR_TITLE.search(title) else 0, _newest_first(job))
 
 

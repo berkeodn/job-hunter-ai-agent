@@ -2,7 +2,7 @@
 
 With per-country limits (the default), _plan skips countries that had matches_per_country_day
 matches in the last 24 hours, reads the LinkedIn pages of each country's best candidates first
-(relevance: visa or relocation offered, wanted title, level, newest), and the countries take
+(relevance: visa or relocation offered, other sources before LinkedIn, wanted title, level, newest), and the countries take
 turns; a country stops once its day is full or after scoring_per_country calls. Without them,
 pick_for_scoring decides (scoring order, source shares). Each job then goes through
 prepare_and_score in a worker thread (LinkedIn page if still unread → description pre-filter →
