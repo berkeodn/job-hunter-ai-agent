@@ -6,18 +6,22 @@ letter for that job and fills in the application with a browser agent. When it c
 application, it sends you the letter and the link, so you can apply yourself.
 
 ```mermaid
-flowchart LR
-    subgraph gh["GitHub Actions, every 6 hours"]
-        boards["LinkedIn and<br/>10 job boards"] --> filter["Filters<br/>title, place, language, age"]
-        filter --> score["Score 0-100<br/>free Gemma / Gemini"]
+flowchart TD
+    subgraph find["Every 6 hours, on GitHub Actions"]
+        direction LR
+        boards["LinkedIn +<br/>10 job boards"] --> filter["Filters<br/>title, place,<br/>language, age"] --> score["Score 0-100<br/>by a free LLM"]
     end
-    subgraph pc["Your PC, a self-hosted runner"]
-        letter["Cover letter<br/>written and checked"] --> apply["Application<br/>form engine or browser agent"]
+    find --> tg(["Telegram<br/>score + verdict"])
+    tg -- "you press 📨 Apply" --> pc
+    subgraph pc["On your PC, a self-hosted runner"]
+        direction LR
+        letter["Cover letter<br/>written, checked"] --> form["Application<br/>form engine or<br/>browser agent"]
     end
-    score --> tg(["Telegram<br/>📨 Apply · 🔗 View Job"])
-    tg -- "you press Apply" --> letter
-    apply -- "sent" --> ok(["✅ Applied<br/>with the letter it sent"])
-    apply -- "blocked" --> manual(["📎 The letter and the link<br/>you apply yourself"])
+    pc --> result
+    subgraph result["Back in Telegram"]
+        ok(["✅ Applied<br/>letter attached"])
+        manual(["📎 Letter + link<br/>apply yourself"])
+    end
 ```
 
 ## What it does
