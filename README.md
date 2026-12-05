@@ -184,7 +184,7 @@ Every limit is the owner's choice, not a requirement: change the values in `conf
 |---|---|---|
 | `max_daily_applications` | 50 | applications sent in one UTC day |
 | `matches_per_country_day` | 5 | matches you can take per country in 24 hours; then that country is not scored again that day |
-| `scoring_per_country` | 20 | jobs scored per country in one run |
+| `scoring_per_country` | 100 | jobs scored per country in one run |
 | `gemini_max_per_run` | 200 | jobs scored in one run (four runs a day) |
 | `score_threshold` | 60 | the score that counts as a match |
 | `rejected_notify_min_score` | 40 | below the threshold, still sent to Telegram from this score |
