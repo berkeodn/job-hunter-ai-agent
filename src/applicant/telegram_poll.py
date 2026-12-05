@@ -137,12 +137,34 @@ _DUPLICATE_ANSWERS: dict[str, str] = {
 }
 
 
+def _chat_of(cb: dict) -> object:
+    """The chat a press came from: its message's chat, or the sender (the chat itself in a private
+    chat; Telegram may leave out the message of an old press)."""
+    message, sender = cb.get("message"), cb.get("from")
+    chat = message.get("chat") if isinstance(message, dict) else None
+    if isinstance(chat, dict) and chat.get("id") is not None:
+        return chat["id"]
+    return sender.get("id") if isinstance(sender, dict) else None
+
+
+def _from_owner(cb: dict) -> bool:
+    """True for a press in the owner's chat (TELEGRAM_CHAT_ID). The bot sends its buttons only there,
+    so a press from anywhere else (or with no owner chat set) is not the owner's and changes nothing."""
+    owner = str(settings.telegram_chat_id or "").strip()
+    chat = _chat_of(cb)
+    return bool(owner) and chat is not None and str(chat) == owner
+
+
 def _parse_press(update: object) -> _Press | None:
-    """The Apply / Send / Cancel press in an update; None for messages and other callbacks."""
+    """The owner's Apply / Send / Cancel press in an update; None for messages, other callbacks and
+    presses from another chat."""
     if not isinstance(update, dict):
         return None
     cb = update.get("callback_query")
     if not isinstance(cb, dict):
+        return None
+    if not _from_owner(cb):
+        logger.warning("Ingest: ignored a button press from a chat other than TELEGRAM_CHAT_ID")
         return None
     data = cb.get("data")
     action, sep, job_id = data.partition(":") if isinstance(data, str) else ("", "", "")

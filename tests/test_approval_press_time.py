@@ -36,10 +36,11 @@ def test_ingest_records_when_apply_was_pressed(session, monkeypatch) -> None:
     session.add(Job(job_id="arbeitnow:x", title="Data Engineer", company="C", url="https://e.com/x"))
     session.commit()
     batches = [
-        {"ok": True, "result": [{"update_id": 7, "callback_query": {"id": "q", "data": "apply:arbeitnow:x"}}]},
+        {"ok": True, "result": [{"update_id": 7, "callback_query": {"id": "q", "data": "apply:arbeitnow:x", "message": {"chat": {"id": 4242}}}}]},
         {"ok": True, "result": []},
     ]
     monkeypatch.setattr(telegram_poll.settings, "telegram_bot_token", "test-token")
+    monkeypatch.setattr(telegram_poll.settings, "telegram_chat_id", "4242")
     monkeypatch.setattr(telegram_poll.httpx, "get",
                         lambda url, params=None, timeout=None: _Response(batches.pop(0) if batches else {"ok": True}))
     monkeypatch.setattr(telegram_poll, "answer_callback", lambda *_: None)
@@ -78,11 +79,12 @@ def _press(session, monkeypatch, status: str, age_days: int = 0) -> tuple[int, l
                     apply_status=status, created_at=datetime.now(timezone.utc) - timedelta(days=age_days)))
     session.commit()
     batches = [
-        {"ok": True, "result": [{"update_id": 7, "callback_query": {"id": "q", "data": "apply:arbeitnow:x"}}]},
+        {"ok": True, "result": [{"update_id": 7, "callback_query": {"id": "q", "data": "apply:arbeitnow:x", "message": {"chat": {"id": 4242}}}}]},
         {"ok": True, "result": []},
     ]
     answers: list[str] = []
     monkeypatch.setattr(telegram_poll.settings, "telegram_bot_token", "test-token")
+    monkeypatch.setattr(telegram_poll.settings, "telegram_chat_id", "4242")
     monkeypatch.setattr(telegram_poll.httpx, "get",
                         lambda url, params=None, timeout=None: _Response(batches.pop(0) if batches else {"ok": True}))
     monkeypatch.setattr(telegram_poll, "answer_callback", lambda _qid, text: answers.append(text))

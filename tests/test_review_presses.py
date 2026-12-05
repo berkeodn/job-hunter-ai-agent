@@ -12,6 +12,8 @@ from src.applicant import telegram_poll
 from src.db.models import Base, Job
 
 JOB_ID = "greenhouse:acme-123"
+# The owner's chat (TELEGRAM_CHAT_ID): the bot sends its buttons only there.
+OWNER_CHAT = 4242
 OLD_PRESS = datetime(2026, 12, 1, 9, 0, tzinfo=timezone.utc)
 
 
@@ -51,14 +53,19 @@ def _fake_telegram(monkeypatch, updates: list[dict]) -> tuple[list[str], list[di
         return _Response(batches.pop(0) if batches else {"ok": True, "result": []})
 
     monkeypatch.setattr(telegram_poll.settings, "telegram_bot_token", "test-token")
+    monkeypatch.setattr(telegram_poll.settings, "telegram_chat_id", str(OWNER_CHAT))
     monkeypatch.setattr(telegram_poll.httpx, "get", fake_get)
     monkeypatch.setattr(telegram_poll, "answer_callback", lambda _qid, text: answers.append(text))
     return answers, calls
 
 
+def _callback(qid: str, data: str, chat: int = OWNER_CHAT) -> dict:
+    """A button press on one of the bot's messages in `chat`."""
+    return {"id": qid, "data": data, "from": {"id": chat}, "message": {"message_id": 1, "chat": {"id": chat}}}
+
+
 def _presses(*callback_data: str) -> list[dict]:
-    return [{"update_id": 10 + i, "callback_query": {"id": f"q{i}", "data": data}}
-            for i, data in enumerate(callback_data)]
+    return [{"update_id": 10 + i, "callback_query": _callback(f"q{i}", data)} for i, data in enumerate(callback_data)]
 
 
 def _drain(session, monkeypatch, *callback_data: str) -> tuple[int, list[str]]:
@@ -229,9 +236,9 @@ def test_other_updates_are_acked_without_an_answer(session, monkeypatch) -> None
     _add_job(session, "awaiting_review")
     updates = [
         {"update_id": 5, "message": {"text": "hi"}},
-        {"update_id": 6, "callback_query": {"id": "q6", "data": f"view:{JOB_ID}"}},
-        {"update_id": 7, "callback_query": {"id": "q7", "data": "send"}},
-        {"update_id": 8, "callback_query": {"id": "q8", "data": f"send:{JOB_ID}"}},
+        {"update_id": 6, "callback_query": _callback("q6", f"view:{JOB_ID}")},
+        {"update_id": 7, "callback_query": _callback("q7", "send")},
+        {"update_id": 8, "callback_query": _callback("q8", f"send:{JOB_ID}")},
     ]
     answers, calls = _fake_telegram(monkeypatch, updates)
 
@@ -278,3 +285,34 @@ def test_a_jobicy_job_handed_over_can_be_queued_again(session, monkeypatch) -> N
     statuses = {j.job_id: j.apply_status for j in session.query(Job)}
     assert statuses == {"jobicy:1": "approved", "weworkremotely:1": "manual"}
     assert any("Apply on the site yourself" in a for a in answers)
+
+
+def test_a_press_from_another_chat_is_ignored(session, monkeypatch) -> None:
+    # Only the owner's chat has the bot's buttons; a press from anywhere else changes nothing.
+    _add_job(session, "")
+    stranger = 999
+    answers, calls = _fake_telegram(monkeypatch, [{"update_id": 20, "callback_query": _callback("q", f"apply:{JOB_ID}", stranger)}])
+
+    assert telegram_poll.drain_telegram_callbacks_to_db(session) == 0
+    assert _job(session).apply_status == ""
+    assert answers == []
+    assert {"offset": 21} in calls  # still acked, so it is not read again
+
+
+def test_a_press_without_a_chat_counts_its_sender(session, monkeypatch) -> None:
+    # In a private chat the sender is the chat; Telegram may leave out an old message.
+    _add_job(session, "")
+    press = {"id": "q", "data": f"apply:{JOB_ID}", "from": {"id": OWNER_CHAT}}
+    _fake_telegram(monkeypatch, [{"update_id": 20, "callback_query": press}])
+
+    assert telegram_poll.drain_telegram_callbacks_to_db(session) == 1
+    assert _job(session).apply_status == "approved"
+
+
+def test_no_owner_chat_set_ignores_every_press(session, monkeypatch) -> None:
+    _add_job(session, "")
+    _fake_telegram(monkeypatch, _presses(f"apply:{JOB_ID}"))
+    monkeypatch.setattr(telegram_poll.settings, "telegram_chat_id", "")
+
+    assert telegram_poll.drain_telegram_callbacks_to_db(session) == 0
+    assert _job(session).apply_status == ""
