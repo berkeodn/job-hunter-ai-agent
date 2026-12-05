@@ -161,7 +161,7 @@ It was built for one person in Türkiye looking for data and AI engineering jobs
 Check these before you rely on it:
 
 - **Job titles**: `title_patterns` in `src/sources/config.py` and the `searches` in `profile.yaml`
-  (AI and data engineering only).
+  (AI and data engineering, data analytics and BI).
 - **Places**: `src/sources/filters.py` keeps Türkiye, remote jobs open to Türkiye, Europe or the
   world, and on-site jobs in Europe; `location_postfilter` in `profile.yaml` lists Turkish cities.
 - **Work authorization**: the line about a Turkish citizen in `src/applicant/form_fill/answers.py`

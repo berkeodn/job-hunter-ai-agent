@@ -10,7 +10,7 @@ The details behind the [README](../README.md). Numbers in parentheses are the de
 | **Other sources** | Fetches Himalayas, Arbeitnow, We Work Remotely, Jobicy, Hacker News "Who is hiring", Remote OK, Working Nomads, Jobspresso and Indeed (see below; the company boards are off). First, saved before LinkedIn's long scrape | Free |
 | **Scrape** | Fetches public LinkedIn job search results (cards only: title, company, place). Each search reads only postings since the last LinkedIn scrape (+2 h, at least 4 h, at most its `time_posted`): LinkedIn's guest search ignores sorting, so the window is what keeps a run to new postings, and a skipped run widens the next one. At most `linkedin_max_pages` (10) pages per search: the first holds ~60 cards and each next one 10, so ~150; a run scores only ~10 jobs a country, and 40 pages had read 2,690 cards in 22 minutes for ~100 scored jobs (2026-12-03). A 429 is tried again after 3-5 s, twice, then that search stops | Free |
 | **Dedup** | Skips jobs already in the SQLite database | Free |
-| **Pre-filter** | Keeps AI Engineer / Data Engineer titles only, drops titles with `title_deal_breakers` (staff, principal, junior, ...), then jobs missing required keywords or containing `deal_breakers` (title here; the description in the score stage) | Free |
+| **Pre-filter** | Keeps AI / data engineer, data analyst, analytics engineer and BI titles only (`title_patterns`), drops titles with `title_deal_breakers` (staff, principal, junior, ...), then jobs missing required keywords or containing `deal_breakers` (title here; the description in the score stage) | Free |
 | **AI Score** | Picks the run's best jobs (`src/score_stage.py`). For a LinkedIn job it first reads the job page, inside the scoring thread, so the 2-5 s LinkedIn gaps overlap Gemma's rate-limit waits and only picked jobs are read. A description deal-breaker frees the slot for the next job; a closed posting is dropped; an unreadable page leaves the job for the next run. Then Gemini scores 0-100 | Free (Gemini free tier) |
 | **Notify** | Sends scored jobs to Telegram with 📨 Apply and 🔗 View Job buttons | Free |
 
@@ -31,7 +31,7 @@ were matches the owner could take, against 9 of 19 from Jobicy and 7 of 30 from 
 | Hacker News | The latest monthly "Ask HN: Who is hiring?" thread; `VISA` and `REMOTE` tags are read |
 | Greenhouse / Lever / Ashby | Career boards of the companies listed under `ats:` (board slug = the company part of the board URL). **Off since 2026-12-03** (`enabled: false` in `profile.yaml`): the owner's call. |
 | Remote OK | The latest ~100 remote jobs (`remoteok.com/api`); the card links to the job on Remote OK, as its terms ask |
-| Indeed | Searches of the posting text per country site: `"data engineer" "visa sponsorship"` in the UK, Ireland, the Netherlands and Germany; data / AI engineer in the UAE, Qatar and Türkiye, plus BI developer and data analyst in Türkiye. Posted in the last `hours_old` (72) hours, `results_wanted` (30) each. One failing search (blocked, changed page) only skips itself |
+| Indeed | Searches of the posting text per country site, for six roles (data engineer, AI engineer, data analyst, analytics engineer, BI developer, business intelligence): as `"<role>" "visa sponsorship"` in the UK, Ireland, the Netherlands and Germany, without it in the UAE, Qatar and Türkiye. Indeed Türkiye is thin: a probe on 2026-12-05 found 3 data / BI jobs there in 72 hours. Posted in the last `hours_old` (72) hours, `results_wanted` (30) each. One failing search (blocked, changed page) only skips itself |
 | Working Nomads | One title search per query on the site's own search (`workingnomads.com/jobsapi/_search`, newest 100 each, free); the employer's apply link when the job has one. If the search fails, the latest ~40 jobs of `api/exposed_jobs/` |
 | Jobspresso | Remote jobs, one RSS search per query (`jobspresso.co/?feed=job_feed`); for wanted titles the job page's "Apply for job" link (the employer's Lever, Greenhouse, ... page) becomes the apply link |
 
@@ -48,7 +48,7 @@ differs from the legal one is missed.
 
 Before any Gemini call, each posting goes through cheap checks in `src/sources/filters.py`:
 
-- **Title**: must be an AI Engineer or Data Engineer title (`title_patterns`, the same rule as LinkedIn); titles with `title_deal_breakers` (staff, principal, manager, intern, junior, ...) are dropped.
+- **Title**: must be an AI / data engineer, data analyst, analytics engineer or BI title (`title_patterns`, the same rule as LinkedIn); titles with `title_deal_breakers` (staff, principal, manager, intern, junior, ...) are dropped.
 - **Age**: older than `max_posting_age_days` (14) is dropped.
 - **Location**: Türkiye is kept. Remote is kept when it is worldwide, Europe/EMEA or lists Türkiye; remote limited to the US, India, APAC and so on is dropped. Onsite in Europe is kept (relocation). Onsite in the US or Canada is kept only when the posting offers a visa.
 - At most `max_new_per_source` (40) new jobs per source per run, newest first.
