@@ -67,8 +67,9 @@ class Settings(BaseSettings):
     # ~6 of the ~50 a day the per-country goals ask for.
     gemini_max_per_run: int = 200
     # Per country (priority.country_of): scoring stops once this many matches (score >=
-    # score_threshold) were scored in the last 24 hours (owner's choice 2026-12-03: 5); 0 = no goal.
-    matches_per_country_day: int = 5
+    # score_threshold) were scored in the last 24 hours; 0 = no goal. 20 (owner, 2026-12-05; was 5):
+    # no country reached 5 a day, and wider searches should not stop a country at 5.
+    matches_per_country_day: int = 20
     # Per country and run: at most this many scoring calls, the countries taking turns so the US and
     # the UK cannot use up the run. 0 = no country limit (and no daily goal). 100 (owner, 2026-12-05; was
     # 20, before that 10): the US and the UK queue hundreds of jobs and 20 a run left most of them
