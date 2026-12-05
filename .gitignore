@@ -17,6 +17,9 @@ logs/
 _apply_backup.json
 _local_sync_apply_backup.json
 
+# Design notes and plans from development stay on the owner's machine (owner, 2026-12-05)
+docs/superpowers/
+
 # Personal files: only the encrypted *.enc copies are committed
 private/*
 !private/*.enc

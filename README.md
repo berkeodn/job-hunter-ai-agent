@@ -40,8 +40,10 @@ flowchart TD
   the letter as a PDF and as text to copy with a "📝 Apply on the site" button, plus 🔄 Retry when
   trying again can help.
 
-What it does not do: solve captchas or hide that it is a bot, sign up on job sites (it logs in only
-to LinkedIn), or invent experience your profile does not have. It sends at most 20 applications a day
+What it does not do: solve captchas, sign up on job sites (it logs in only to LinkedIn), or invent
+experience your profile does not have. Its browser does hide the usual automation signals: it
+reports itself as ordinary Chrome and turns off the flag that tells sites a browser is automated
+(`src/applicant/browser/stealth.py`). It sends at most 50 applications a day
 (`max_daily_applications` in `config.py`).
 
 ## How it runs

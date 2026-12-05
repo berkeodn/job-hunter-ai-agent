@@ -1,7 +1,5 @@
 """Where tailored documents enter an apply run.
 
-Spec: docs/superpowers/specs/2026-12-03-tailored-cv-cover-letter-design.md
-
 For each job the runner is about to apply to, prepare_documents decides:
 - tailoring off → today's behaviour (usual CV, no letter);
 - `reviewed` (Send pressed) → apply with the stored documents;

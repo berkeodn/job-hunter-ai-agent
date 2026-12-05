@@ -7,7 +7,7 @@ The details behind the [README](../README.md). Numbers in parentheses are the de
 
 | Stage | What happens | Cost |
 |---|---|---|
-| **Other sources** | Fetches Himalayas, Arbeitnow, We Work Remotely, Jobicy, Hacker News "Who is hiring", Remote OK, Working Nomads, Jobspresso and Indeed (see below; Remotive, Landing.jobs, Relocate.me, Bayt and the company boards are off). First, saved before LinkedIn's long scrape | Free |
+| **Other sources** | Fetches Himalayas, Arbeitnow, We Work Remotely, Jobicy, Hacker News "Who is hiring", Remote OK, Working Nomads, Jobspresso and Indeed (see below; the company boards are off). First, saved before LinkedIn's long scrape | Free |
 | **Scrape** | Fetches public LinkedIn job search results (cards only: title, company, place). Each search reads only postings since the last LinkedIn scrape (+2 h, at least 4 h, at most its `time_posted`): LinkedIn's guest search ignores sorting, so the window is what keeps a run to new postings, and a skipped run widens the next one. At most `linkedin_max_pages` (10) pages per search: the first holds ~60 cards and each next one 10, so ~150; a run scores only ~10 jobs a country, and 40 pages had read 2,690 cards in 22 minutes for ~100 scored jobs (2026-12-03). A 429 is tried again after 3-5 s, twice, then that search stops | Free |
 | **Dedup** | Skips jobs already in the SQLite database | Free |
 | **Pre-filter** | Keeps AI Engineer / Data Engineer titles only, drops titles with `title_deal_breakers` (staff, principal, junior, ...), then jobs missing required keywords or containing `deal_breakers` (title here; the description in the score stage) | Free |
@@ -17,7 +17,7 @@ The details behind the [README](../README.md). Numbers in parentheses are the de
 ### Job sources beyond LinkedIn
 
 Configured under `sources:` in `profile.yaml`. All are free and need no key: public APIs and feeds,
-plus Indeed and Bayt through the [JobSpy](https://github.com/speedyapply/JobSpy) library (MIT).
+plus Indeed through the [JobSpy](https://github.com/speedyapply/JobSpy) library (MIT).
 The ones that filter for eligibility (remote open to Türkiye, visa sponsorship) are read in full,
 since that is what most LinkedIn postings lack: on 2026-12-02/03, 23 of 442 scored LinkedIn jobs
 were matches the owner could take, against 9 of 19 from Jobicy and 7 of 30 from Arbeitnow.
@@ -25,19 +25,15 @@ were matches the owner could take, against 9 of 19 from Jobicy and 7 of 30 from 
 | Source | What it adds |
 |---|---|
 | Himalayas | Remote jobs open to Türkiye (`country: Turkey`) or to any country; up to `max_pages` (5) pages of 20 per query, newest first |
-| Remotive | Remote jobs, with the region each one is limited to. **Off since 2026-12-03** (`enabled: false` in `profile.yaml`): no job kept in two days. |
 | Arbeitnow | Jobs in Germany and Europe with visa sponsorship (`visa_sponsorship=true`), up to 10 pages of 100 |
 | We Work Remotely | Remote jobs from 4 RSS feeds (back-end, full-stack, DevOps, other); `<region>` says where the employer hires. No auto-apply: the application is shown only to signed-in members |
 | Jobicy | Remote jobs by tag, plus the data-science and engineering industries open to anywhere, EMEA, Europe, the UK or Türkiye in one search, following `nextCursor` (tag searches are mostly US-only). Polled at most hourly, as its terms ask. Jobicy shows the employer's link only to signed-in members: with your saved session (`save_site_session.py jobicy`) the runner opens the job, presses Apply Now and applies on the employer's site (`src/applicant/jobicy_link.py`); when code finds no link, the AI agent tries with the same session and only reports the employer page it reached (`jobicy_agent.py`, a few model steps); without a session, or when it expired, the job goes to you. |
-| Landing.jobs | Tech jobs in Europe, mostly Portugal, many with relocation paid; also remote. Asked with browser headers: its firewall answered 403 to the bot User-Agent. Salary range and relocation go into the description. No auto-apply: Landing.jobs asks you to sign up first. **Off since 2026-12-03** (`enabled: false` in `profile.yaml`): 403 from GitHub even with browser headers. |
-| Relocate.me | Tech jobs abroad that come with a relocation package (about 25 open at a time). The jobs sitemap lists them all; only pages whose URL reads like a wanted title are opened, one per second. The package (flight, housing, visa help) goes into the description, and a package with visa help counts as a visa offer. No auto-apply: Relocate.me asks you to sign in first. **Off since 2026-12-03** (`enabled: false` in `profile.yaml`): no job kept in two days. |
 | Hacker News | The latest monthly "Ask HN: Who is hiring?" thread; `VISA` and `REMOTE` tags are read |
 | Greenhouse / Lever / Ashby | Career boards of the companies listed under `ats:` (board slug = the company part of the board URL). **Off since 2026-12-03** (`enabled: false` in `profile.yaml`): the owner's call. |
 | Remote OK | The latest ~100 remote jobs (`remoteok.com/api`); the card links to the job on Remote OK, as its terms ask |
 | Indeed | Searches of the posting text per country site: `"data engineer" "visa sponsorship"` in the UK, Ireland, the Netherlands and Germany; data / AI engineer in the UAE, Qatar and Türkiye. Posted in the last `hours_old` (72) hours, `results_wanted` (30) each. One failing search (blocked, changed page) only skips itself |
 | Working Nomads | One title search per query on the site's own search (`workingnomads.com/jobsapi/_search`, newest 100 each, free); the employer's apply link when the job has one. If the search fails, the latest ~40 jobs of `api/exposed_jobs/` |
 | Jobspresso | Remote jobs, one RSS search per query (`jobspresso.co/?feed=job_feed`); for wanted titles the job page's "Apply for job" link (the employer's Lever, Greenhouse, ... page) becomes the apply link |
-| Bayt | The Gulf's main board, data / AI engineer in the UAE and Qatar, where the employer arranges the work visa. No auto-apply: Bayt asks you to sign in first. **Off since 2026-12-03** (`enabled: false` in `profile.yaml`): 403 from GitHub (it asks for a proxy). |
 
 To check the sources from GitHub's machines (where the scrape runs), start **Probe job sources** in
 Actions (`probe-sources.yml`; names separated by spaces, empty = all, plus `hiringcafe` and
@@ -53,7 +49,7 @@ differs from the legal one is missed.
 Before any Gemini call, each posting goes through cheap checks in `src/sources/filters.py`:
 
 - **Title**: must be an AI Engineer or Data Engineer title (`title_patterns`, the same rule as LinkedIn); titles with `title_deal_breakers` (staff, principal, manager, intern, junior, ...) are dropped.
-- **Age**: older than `max_posting_age_days` (14) is dropped. Landing.jobs and Relocate.me postings carry no date (both list open jobs only, and a job can stay open for months), so they skip this check.
+- **Age**: older than `max_posting_age_days` (14) is dropped.
 - **Location**: Türkiye is kept. Remote is kept when it is worldwide, Europe/EMEA or lists Türkiye; remote limited to the US, India, APAC and so on is dropped. Onsite in Europe is kept (relocation). Onsite in the US or Canada is kept only when the posting offers a visa.
 - At most `max_new_per_source` (40) new jobs per source per run, newest first.
 - **Hard requirements** (`src/matcher/requirements.py`, for every source, LinkedIn too, right before scoring): a posting that requires a language other than English or Turkish ("fluent German required", "Deutschkenntnisse", or a posting written in German, French, Spanish, ...) or that only takes people already living in, or allowed to work in, another country ("US residents only", "must have the right to work in the UK") is dropped with a `rejection_reason`, unless it offers sponsorship or relocation. A language named as a plus, or with English as an alternative, does not count.
@@ -112,7 +108,7 @@ Everything runs on free tiers: the Gemini API (`GEMINI_API_KEY`) and, for the ap
 | Stage | What happens |
 |---|---|
 | **Press** | You press 📨 Apply. The Telegram ingest on your PC (a scheduled task, every 2 minutes) marks the job `approved` and starts `apply.yml` with `gh workflow run` |
-| **Limits** | At most `max_daily_applications` (20) a UTC day; postings scraped more than `approval_max_age_days` (30) days ago are skipped; one job after another, no pause in between |
+| **Limits** | At most `max_daily_applications` (50) a UTC day; postings scraped more than `approval_max_age_days` (30) days ago are skipped; one job after another, no pause in between |
 | **Letter** | A cover letter is written and checked for the job (below) |
 | **Adapter** | Greenhouse, Lever, Ashby and Workable → the form engine; LinkedIn Easy Apply and every other site → the browser agent (browser-use), which also takes over when the form engine cannot finish |
 | **Result** | Telegram: applied (with the letter), or the letter and the link for you to apply, with Retry when trying again can help |
@@ -199,7 +195,7 @@ submitting it. A screenshot of the filled form is saved in `screenshots/`.
 | `captcha` | A captcha or an email code stopped the submit: the letter and the link come to Telegram for you to apply |
 | `closed` | Job no longer accepting applications or already applied |
 | `expired` | Approved, but the job was scraped more than `approval_max_age_days` (30) days ago, so it was skipped |
-| `manual` | The bot cannot apply on this site: a board that shows the application only to members (We Work Remotely, Landing.jobs, Relocate.me, Bayt), a Hacker News comment, or a site the agent found asking for an account. Telegram sends an "Apply on the site" link, no Retry. The agent never signs up or logs in anywhere but LinkedIn |
+| `manual` | The bot cannot apply on this site: a board that shows the application only to members (We Work Remotely), a Hacker News comment, or a site the agent found asking for an account. Telegram sends an "Apply on the site" link, no Retry. The agent never signs up or logs in anywhere but LinkedIn |
 | `needs_salary` | Approved job outside Türkiye, but `private/profile.private.yaml` has no salary line for its region (`salary_by_region`, `salary_expectation_international`); set it, re-encrypt, then press Retry |
 
 ## Workflows and the database
@@ -255,7 +251,7 @@ job-hunter-ai-agent/
 │   ├── scraper/linkedin_detail.py    # LinkedIn job page: description, work type, closed
 │   ├── scraper/pacing.py             # Request spacing shared by threads (LinkedIn 2-5 s, 429 hold)
 │   ├── score_stage.py                # Stage 4: pick, read LinkedIn pages, score, save
-│   ├── sources/                      # Himalayas, Remotive, Arbeitnow, WWR, Jobicy, Landing.jobs, Relocate.me, HN, ATS, Remote OK, Working Nomads, Jobspresso, Indeed/Bayt + filters
+│   ├── sources/                      # Himalayas, Arbeitnow, WWR, Jobicy, HN, ATS, Remote OK, Working Nomads, Jobspresso, Indeed + filters
 │   ├── private_files.py              # Encrypt/decrypt private/ (profile.private.yaml, cv.pdf, cv.yaml, voice.txt)
 │   ├── db_artifact.py                # The jobs database as an encrypted workflow artifact
 │   ├── debug_bundle.py               # Screenshots and agent conversation, encrypted, for a week

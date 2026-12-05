@@ -61,7 +61,6 @@ class Settings(BaseSettings):
     # Any model not in the table gets the strictest common free tier.
     default_rate_limit: dict[str, int] = {"rpm": 5, "tpm": 250_000, "rpd": 20}
 
-    pipeline_runs_per_day: int = 4  # how many times the scrape pipeline runs daily
     # Scoring calls per run; a manual scrape run can lower it with the score_limit input. Measured
     # 2026-12-02/03: ~3.4 jobs/min, so 500 ran for almost 3 hours; 100 take about half an hour.
     gemini_max_per_run: int = 100
@@ -112,8 +111,7 @@ class Settings(BaseSettings):
     # If the same title+company was notified more than N days ago, treat as new.
     dedup_days: int = 7
 
-    # Scraping settings — keep close to per-run scoring budget
-    min_filtered_jobs: int = 50
+    # Scraping settings
     scrape_delay_min: float = 2.0
     scrape_delay_max: float = 5.0
     # LinkedIn answers 429 when it throttles: wait a random time in this range and send the same
@@ -180,7 +178,10 @@ class Settings(BaseSettings):
     busy_retry_wait_s: float = 60
     # Fernet key for private/*.enc (GitHub secret PRIVATE_FILES_KEY, local .env)
     private_files_key: str = ""
-    max_daily_applications: int = 20
+    # Applications sent per UTC day (owner, 2026-12-05: 50). One takes about 6 minutes of the runner,
+    # ~18 NVIDIA and ~7 Gemini calls; past ~20 letters a day the flash models' 20 a day are used up
+    # and flash-lite writes the rest.
+    max_daily_applications: int = 50
     # Form engine (Greenhouse / Lever / Ashby / Workable): fill the form but do not submit.
     # For a first test run; the job is marked failed with a "dry_run" message.
     form_fill_dry_run: bool = False
