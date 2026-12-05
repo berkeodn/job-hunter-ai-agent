@@ -200,6 +200,14 @@ jobs:
         run: |
           venv\Scripts\Activate.ps1
           python -m src.debug_bundle empty screenshots
+
+      # browser-use leaves a temporary browser profile (~65 MB) per browser in %TEMP%, about 1 GB a day;
+      # screenshots older than a week go too (src/disk_cleanup.py). Never fails the run.
+      - name: Clean up temporary files
+        if: always()
+        run: |
+          venv\Scripts\Activate.ps1
+          python -m src.disk_cleanup screenshots (Join-Path $env:JOB_FINDER_DESKTOP "screenshots")
           Remove-Item debug-bundle.enc -ErrorAction SilentlyContinue
 
       # The repo is public, so artifacts are open to every signed-in GitHub user: the database (which

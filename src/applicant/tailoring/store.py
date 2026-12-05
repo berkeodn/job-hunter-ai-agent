@@ -4,7 +4,7 @@ One folder per job under `tailored_docs_dir` (outside the runner workspace, unde
 private/): cv.pdf, cover_letter.pdf, cover_letter.txt and meta.json. Folders are named from the job
 id made path-safe, never from the company. Documents the owner reviewed are reused for 7 days when
 a failed application is retried; a draft whose review message never went out is sent again (not
-drafted again) for 24 hours; folders older than 60 days are deleted.
+drafted again) for 24 hours; folders older than 7 days are deleted (owner, 2026-12-05).
 """
 
 from __future__ import annotations
@@ -29,7 +29,7 @@ LETTER_TXT = "cover_letter.txt"
 META = "meta.json"
 REUSE_DAYS = 7
 RESEND_HOURS = 24
-KEEP_DAYS = 60
+KEEP_DAYS = 7
 _UNSAFE = re.compile(r"[^A-Za-z0-9_-]+")
 _TURKISH = str.maketrans({"ı": "i", "İ": "I"})
 

@@ -174,7 +174,7 @@ one tap (for forms with a text box) and a "📝 Apply on the site" button.
 
 Files are named `First_Last_CV.pdf` and `First_Last_Cover_Letter.pdf` and stay on your PC
 (`TAILORED_DOCS_DIR`, under the gitignored `private/`); they never go to artifacts, commits or logs.
-Folders older than 60 days are deleted. While the browser agent runs with a letter, log lines that
+Folders older than 7 days are deleted. While the browser agent runs with a letter, log lines that
 quote it or name the job's document folder are rewritten (`[cover letter]`, `<job folder>`).
 
 `tailored_docs_review` (off since 2026-12-05) sends the letter to Telegram with ✅ Send and ❌ Cancel
@@ -223,8 +223,10 @@ The jobs database (SQLite) lives in three places:
 3. **Apply** (`apply.yml`, the self-hosted runner on the same PC, at :07 and :37, after a press and by
    hand): works on that same `jobs.db` (`DB_URL`), decrypts the private files, copies the saved
    sessions, applies, then uploads the database as `jobs.db.enc` (a backup, and the seed above) and
-   the screenshots and agent conversation as `debug-bundle.enc` (7 days). Inputs: `test_url` (one job
-   URL), `dry_run` (fill, do not submit).
+   the screenshots and agent conversation as `debug-bundle.enc` (7 days). Its last step
+   (`src/disk_cleanup.py`) deletes the temporary browser profiles browser-use leaves in the temp
+   folder (about 65 MB a browser, never reused) and screenshots older than a week. Inputs:
+   `test_url` (one job URL), `dry_run` (fill, do not submit).
 
 GitHub delays and drops scheduled runs (apply.yml's cron stopped firing in 2026-09, scrape.yml's after
 a repository rename), so the ingest also runs a workflow watchdog: at most every
@@ -257,6 +259,7 @@ job-hunter-ai-agent/
 │   ├── private_files.py              # Encrypt/decrypt private/ (profile.private.yaml, cv.pdf, cv.yaml, voice.txt)
 │   ├── db_artifact.py                # The jobs database as an encrypted workflow artifact
 │   ├── debug_bundle.py               # Screenshots and agent conversation, encrypted, for a week
+│   ├── disk_cleanup.py               # Deletes browser temp profiles and week-old screenshots
 │   ├── untrusted_text.py             # Clean employer text, strip lines aimed at a model, tag it as data
 │   ├── db/models.py                  # SQLAlchemy Job model
 │   ├── db/database.py                # DB engine + session

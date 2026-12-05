@@ -33,7 +33,7 @@ from .run_lock import LOCK_PATH, single_run
 from .salary.regions import salary_for_region, salary_region
 from .tailored_flow import prepare_documents
 from .tailoring.review import send_for_manual, send_record
-from .tailoring.store import load_docs, prune, safe_job_dir
+from .tailoring.store import KEEP_DAYS, load_docs, prune, safe_job_dir
 
 logger = logging.getLogger(__name__)
 
@@ -601,7 +601,7 @@ async def run_applicant() -> None:
     docs_root = Path(settings.tailored_docs_dir)
     pruned = prune(docs_root, datetime.now(timezone.utc))
     if pruned:
-        logger.info("Deleted %d tailored-docs folders older than 60 days", pruned)
+        logger.info("Deleted %d tailored-docs folders older than %d days", pruned, KEEP_DAYS)
     review_ready = review_buttons_supported(features_path(settings.db_url),
                                             max_age=timedelta(minutes=settings.ingest_stale_minutes))
     try:

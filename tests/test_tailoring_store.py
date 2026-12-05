@@ -79,6 +79,19 @@ def test_prune_removes_only_old_folders(tmp_path: Path) -> None:
     assert prune(tmp_path / "missing", NOW) == 0
 
 
+def test_letters_are_kept_for_a_week(tmp_path: Path) -> None:
+    # Owner, 2026-12-05: the PC keeps a job's letter and CV folder for 7 days.
+    week_old, day_old = tmp_path / "week_old", tmp_path / "day_old"
+    save_docs(week_old, _docs(week_old))
+    save_docs(day_old, _docs(day_old))
+    for folder, days in ((week_old, 8), (day_old, 1)):
+        stamp = time.time() - days * 86400
+        for path in (folder, *folder.iterdir()):
+            os.utime(path, (stamp, stamp))
+    assert prune(tmp_path, datetime.now(timezone.utc)) == 1
+    assert not week_old.exists() and day_old.exists()
+
+
 def test_employer_file_names_are_ascii() -> None:
     assert employer_file_names(_profile("Berke", "Öden")) == ("Berke_Oden_CV.pdf", "Berke_Oden_Cover_Letter.pdf")
     assert employer_file_names(_profile("Işıl Ayşe", "Çağrı")) == ("Isil_Ayse_Cagri_CV.pdf",
