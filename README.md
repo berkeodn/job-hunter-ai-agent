@@ -43,8 +43,8 @@ flowchart TD
 What it does not do: solve captchas, sign up on job sites (it logs in only to LinkedIn), or invent
 experience your profile does not have. Its browser does hide the usual automation signals: it
 reports itself as ordinary Chrome and turns off the flag that tells sites a browser is automated
-(`src/applicant/browser/stealth.py`). It sends at most 50 applications a day
-(`max_daily_applications` in `config.py`).
+(`src/applicant/browser/stealth.py`). By default it sends at most 50 applications a day; that and
+the other limits are yours to change (see [Limits](#limits)).
 
 ## How it runs
 
@@ -171,7 +171,27 @@ Check these before you rely on it:
 - **Salary**: `salary_expectation` is in Turkish lira; `salary_by_region` takes one line per region
   (see [How it works](docs/how-it-works.md)).
 - **LinkedIn's location box**: `agent_task.py` tells the agent that LinkedIn writes "Türkiye".
-- **Models and limits**: `agent_models`, `letter_models` and `model_rate_limits` in `config.py`.
+- **Models**: `agent_models` and `letter_models` in `config.py`; `model_rate_limits` must match the
+  free limits AI Studio shows for your own account.
+
+### Limits
+
+Every limit is the owner's choice, not a requirement: change the values in `config.py` (or
+`profile.yaml`) and push. The defaults:
+
+| Setting | Default | What it limits |
+|---|---|---|
+| `max_daily_applications` | 50 | applications sent in one UTC day |
+| `matches_per_country_day` | 5 | matches you can take per country in 24 hours; then that country is not scored again that day |
+| `scoring_per_country` | 10 | jobs scored per country in one run |
+| `gemini_max_per_run` | 100 | jobs scored in one run (four runs a day) |
+| `score_threshold` | 60 | the score that counts as a match |
+| `rejected_notify_min_score` | 40 | below the threshold, still sent to Telegram from this score |
+| `notify_unclear_per_country_day` | 5 | matches abroad that say nothing about a visa, per country in 24 hours |
+| `max_posting_age_days` (`profile.yaml`) | 14 | older postings are dropped |
+
+More scoring or more applications use more of the free model quotas: [How it works](docs/how-it-works.md)
+explains what each step asks of them.
 
 ## Daily use
 
