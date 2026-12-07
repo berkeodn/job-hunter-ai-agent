@@ -40,7 +40,7 @@ ORDER OF WORK:
 
 WHEN TO STOP (done with success=False):
 - A CAPTCHA or Cloudflare check ('Verify you are human', 'Just a moment...'): click its checkbox once and wait 5 seconds, twice at most. Still blocked, or an image/text puzzle: done(text='CAPTCHA_BLOCKED: <what you see>').
-- The site wants an account (sign up, register, log in) instead of a form: done(text='LOGIN_REQUIRED: <site>'). Never create an account, and log in nowhere but LinkedIn.
+- The site wants an account (sign up, log in, 'Sign in with LinkedIn') instead of a form: done(text='LOGIN_REQUIRED: <site>'). Never create one; log in only on LinkedIn.
 - LinkedIn asks for an email verification code: call get_linkedin_verification_code and type the code.
 """
 
