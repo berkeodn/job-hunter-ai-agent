@@ -205,7 +205,7 @@ Press 📨 Apply on the ones you want. The application starts within a few minut
 | You get | It means | You do |
 |---|---|---|
 | ✅ Applied successfully! and "📎 Sent with the application" | the application went in, with this letter | nothing |
-| 📎 To apply yourself: the letter as PDF and as text, 📝 Apply on the site | a captcha, an email code, a site that wants an account, or a form it could not finish | open the link, paste or upload the letter, apply |
+| 📎 To apply yourself: the letter as PDF and as text, the salary line the bot would have given, 📝 Apply on the site | a captcha, an email code, a site that wants an account, or a form it could not finish | open the link, paste or upload the letter, give the same salary, apply |
 | ❌ Application failed, 🔄 Retry | something went wrong | press Retry, or apply yourself with the letter it sent |
 | ⚠️ Submitted, but no confirmation seen | it pressed submit and saw no thank-you page | check your email before applying again |
 

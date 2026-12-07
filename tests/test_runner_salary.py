@@ -77,3 +77,20 @@ def test_apply_dedup_keeps_posting_ids_in_the_query() -> None:
     assert a == norm("https://stripe.com/jobs/search/?utm_source=y&gh_jid=111")
     assert norm("https://news.ycombinator.com/item?id=1") != norm("https://news.ycombinator.com/item?id=2")
     assert norm("https://www.linkedin.com/jobs/view/123/?refId=abc") == "https://www.linkedin.com/jobs/view/123"
+
+
+@pytest.mark.parametrize("job, intl, salary", [
+    (Job(job_id="j1", eligibility="relocation_visa", location="Berlin, Germany"), "EUR 10,000 gross/year",
+     "EUR 10,000 gross/year"),
+    (Job(job_id="j2", eligibility="turkey", location="Istanbul"), "EUR 10,000 gross/year", "100 TL net/month"),
+    (Job(job_id="j3", eligibility="relocation_visa", location="Berlin, Germany"), "", ""),   # no line: no TL figure
+])
+def test_stored_documents_carry_the_jobs_own_salary_line(job: Job, intl: str, salary: str, tmp_path,
+                                                         monkeypatch) -> None:
+    from src.applicant import runner
+    sent: list[str] = []
+    monkeypatch.setattr(runner, "load_docs", lambda folder: object())
+    monkeypatch.setattr(runner, "send_for_manual",
+                        lambda job, docs, profile, apply_url="": sent.append(profile.salary_expectation) or True)
+    runner._send_stored_docs_to_owner(job, _profile(intl), tmp_path)
+    assert sent == [salary]

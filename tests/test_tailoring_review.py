@@ -145,6 +145,32 @@ def test_send_for_manual_sends_the_pdf_and_the_text_to_copy(tmp_path: Path, monk
                           "Cover letter (tap the block to copy):\n<pre>Dear Northwind team,\n\nBody.</pre>")
 
 
+def test_send_for_manual_carries_the_salary_line_the_forms_get(tmp_path: Path, monkeypatch) -> None:
+    # The owner types the same figure the bot would have given (owner, 2026-12-07).
+    from dataclasses import replace
+    sent: list[str] = []
+    monkeypatch.setattr(review, "send_document", lambda path, name: True)
+    monkeypatch.setattr(review, "send_alert", lambda text, buttons=None, **kw: sent.append(text) or True)
+    profile = replace(PROFILE, salary_expectation="EUR 1 gross/year & bonus")
+    assert review.send_for_manual(JOB, _docs(tmp_path), profile)
+    assert sent[0].startswith("📎 To apply yourself: LLM Engineer @ Northwind\n\n"
+                              "Salary expectation: <code>EUR 1 gross/year &amp; bonus</code>\n\n"
+                              "Cover letter (tap the block to copy):")
+    assert review.send_for_manual(JOB, _docs(tmp_path, letter=False, fell_back=True), profile)
+    assert "Salary expectation: <code>EUR 1 gross/year &amp; bonus</code>" in sent[1]
+
+
+def test_a_long_letter_and_the_salary_still_fit_one_message(tmp_path: Path, monkeypatch) -> None:
+    from dataclasses import replace
+    sent: list[str] = []
+    monkeypatch.setattr(review, "send_document", lambda path, name: True)
+    monkeypatch.setattr(review, "send_alert", lambda text, buttons=None, **kw: sent.append(text) or True)
+    profile = replace(PROFILE, salary_expectation="x" * 300)
+    docs = replace(_docs(tmp_path), letter_pdf=None, letter_text="word " * 2000)
+    assert review.send_for_manual(JOB, docs, profile)
+    assert len(sent[0]) <= 4096 and "x" * 300 in sent[0]
+
+
 def test_the_letter_text_is_escaped_for_telegram_html(tmp_path: Path, monkeypatch) -> None:
     from dataclasses import replace
     sent: list[str] = []

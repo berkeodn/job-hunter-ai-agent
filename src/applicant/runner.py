@@ -387,9 +387,11 @@ def _send_docs_to_owner(job: Job, prepared: Any, result: ApplyResult) -> None:
 
 
 def _send_stored_docs_to_owner(job: Job, profile: ApplicantProfile, docs_root: Path) -> None:
-    """Before this run drafted anything (a Jobicy handover): the documents an earlier run stored, if any."""
+    """Before this run drafted anything (a Jobicy handover): the documents an earlier run stored, if any,
+    with the job's own salary line (none for a job abroad without one: never the TRY figure)."""
     docs = load_docs(safe_job_dir(docs_root, job.job_id))
-    if docs is not None and not send_for_manual(job, docs, profile, apply_url=apply_link(job, None)):
+    job_profile = profile_for_job(profile, job) or replace(profile, salary_expectation="")
+    if docs is not None and not send_for_manual(job, docs, job_profile, apply_url=apply_link(job, None)):
         logger.warning("Documents not sent for applying by hand: %s @ %s", job.title, job.company)
 
 

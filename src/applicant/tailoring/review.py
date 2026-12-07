@@ -16,7 +16,7 @@ from src.notifier.telegram import send_alert, send_document
 from .store import StoredDocs, employer_file_names
 
 _FELL_BACK = "Tailoring failed: Send applies with your usual CV."
-# Telegram takes 4,096 characters a message: the letter gets this many, the heading the rest.
+# Telegram takes 4,096 characters a message: the heading, salary and letter share this many, the labels the rest.
 _LETTER_ROOM = 3800
 
 
@@ -59,21 +59,26 @@ def send_record(job: Any, docs: StoredDocs, profile: ApplicantProfile) -> bool:
     return _send_files(docs, profile) and send_alert(note)
 
 
-def manual_note(job: Any, docs: StoredDocs) -> str:
-    """The message after the files when the owner applies, in Telegram HTML: the letter's text in a code
-    block, which Telegram copies on a tap, for forms that want the letter typed in a box (a copy button
-    holds only 256 characters)."""
+def manual_note(job: Any, docs: StoredDocs, salary: str = "") -> str:
+    """The message after the files when the owner applies, in Telegram HTML: the salary line the forms
+    would have got and the letter's text, each in a code block that Telegram copies on a tap (a copy
+    button holds only 256 characters)."""
     head = html.escape(f"📎 To apply yourself: {job.title} @ {job.company}", quote=False)
+    if salary.strip():
+        head += f"\n\nSalary expectation: <code>{html.escape(salary.strip(), quote=False)}</code>"
     if not docs.letter_text:
         return f"{head}\n\nNo cover letter was written for this job."
+    room = _LETTER_ROOM - len(head)
     text = docs.letter_text
-    text = text if len(text) <= _LETTER_ROOM else text[:_LETTER_ROOM - 1] + "…"
+    text = text if len(text) <= room else text[:room - 1] + "…"
     printed = "" if docs.letter_pdf is not None else "The letter's PDF could not be printed.\n"
     return f"{head}\n\n{printed}Cover letter (tap the block to copy):\n<pre>{html.escape(text, quote=False)}</pre>"
 
 
 def send_for_manual(job: Any, docs: StoredDocs, profile: ApplicantProfile, apply_url: str = "") -> bool:
-    """The bot did not apply: the documents it would have sent (letter PDF, tailored CV), the letter's text,
-    and a button to the application page."""
+    """The bot did not apply: the documents it would have sent (letter PDF, tailored CV), the salary line
+    and the letter's text, and a button to the application page. `profile` is the job's own (its
+    region's salary line for a job abroad)."""
     buttons = [[{"text": "📝 Apply on the site", "url": apply_url}]] if apply_url else None
-    return _send_files(docs, profile) and send_alert(manual_note(job, docs), buttons=buttons, html=True)
+    note = manual_note(job, docs, salary=profile.salary_expectation)
+    return _send_files(docs, profile) and send_alert(note, buttons=buttons, html=True)
