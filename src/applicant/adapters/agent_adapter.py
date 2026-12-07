@@ -1947,7 +1947,7 @@ class AgentAdapter(BaseAdapter):
                     adapter_used=self.name,
                 )
 
-            from .agent_outcome import model_actions, unconfirmed_reason
+            from .agent_outcome import agent_success, model_actions, unconfirmed_reason, unknown_outcome_message
 
             unconfirmed = unconfirmed_reason(final_result_str, model_actions(result))
             if unconfirmed:
@@ -1984,29 +1984,9 @@ class AgentAdapter(BaseAdapter):
                     adapter_used=self.name,
                 )
 
-            is_success = not any(
-                kw in result_text
-                for kw in [
-                    "error",
-                    "failed",
-                    "could not",
-                    "unable",
-                    "already applied",
-                    "already submitted",
-                    "no longer accepting",
-                    "not available",
-                    "503",
-                    "unavailable",
-                    "deadline expired",
-                    "llm error",
-                    "stopping due to",
-                    "consecutive failures",
-                ]
-            )
-
             return ApplyResult(
-                success=is_success,
-                message=final_result_str[:500],
+                success=False,
+                message=unknown_outcome_message(final_result_str, agent_success(result)),
                 adapter_used=self.name,
             )
         except asyncio.TimeoutError:
