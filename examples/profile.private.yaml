@@ -28,6 +28,7 @@ personal:
   gender_same_as_birth: "Prefer not to say"
   sexual_orientation: "Prefer not to say"
   disability: "Prefer not to say"
+  hispanic_or_latino: "Prefer not to say"   # US forms ask it apart from race
   criminal_convictions: "No"
   reasonable_adjustments: "No"
 

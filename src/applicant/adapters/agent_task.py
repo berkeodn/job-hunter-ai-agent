@@ -125,6 +125,7 @@ def diversity_block(profile: ApplicantProfile, today: date | None = None) -> str
         _line("Sexual orientation", profile.sexual_orientation),
         _line("Disability or long-term health condition", profile.disability),
         _line("Ethnic origin", profile.ethnicity),
+        _line("Hispanic or Latino (US forms ask it apart from race)", profile.hispanic_or_latino),
         _line("Religion or belief", profile.religion),
         _line("Age (pick the range that contains it)", age),
         "- Any other such question, or one not answered above: 'Prefer not to say' or its closest option. "

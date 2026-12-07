@@ -95,6 +95,13 @@ def test_diversity_answers_come_from_the_profile_and_the_rest_are_not_said(profi
     assert "Prefer not to say" in block and "'Other'" in block
 
 
+def test_the_hispanic_question_has_its_own_answer(profile) -> None:
+    # US forms ask 'Hispanic or Latino?' apart from race; a form on 2026-12-07 got the wrong answer.
+    block = t.diversity_block(replace(profile, hispanic_or_latino="No"))
+    assert "- Hispanic or Latino (US forms ask it apart from race): No\n" in block
+    assert "Hispanic" not in t.diversity_block(replace(profile, hispanic_or_latino=""))
+
+
 def test_the_age_is_given_but_never_the_birth_date(profile) -> None:
     from datetime import date
 

@@ -54,6 +54,7 @@ class ApplicantProfile:
     sexual_orientation: str = ""
     disability: str = ""
     ethnicity: str = ""
+    hispanic_or_latino: str = ""
     religion: str = ""
     skills: list[str] = field(default_factory=list)
     experience_years: int = 0
@@ -179,6 +180,7 @@ def load_applicant_profile() -> ApplicantProfile:
         sexual_orientation=personal.get("sexual_orientation", ""),
         disability=personal.get("disability", ""),
         ethnicity=personal.get("ethnicity", ""),
+        hispanic_or_latino=personal.get("hispanic_or_latino", ""),
         religion=personal.get("religion", ""),
         skills=data.get("skills", []),
         experience_years=data.get("experience_years", 0),
