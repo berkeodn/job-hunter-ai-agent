@@ -2,8 +2,9 @@
 
 A run sends at most `notify_per_country` jobs per country (priority.country_of): its matches first,
 best score first, then eliminated jobs in the slots left. Matches abroad whose posting says nothing
-about a visa ("relocation_unclear") are capped apart: at most `notify_unclear_per_country_day` per
-country in 24 hours (cap_unclear). Matches held back this way (or by a cancelled run) are found
+about a visa ("relocation_unclear") and remote matches whose posting does not say it takes people in
+Türkiye ("remote_unclear") are capped apart: at most `notify_unclear_per_country_day` per country in
+24 hours (cap_unclear). Matches held back this way (or by a cancelled run) are found
 again by carried_over and compete in the next runs, while they are fresh.
 """
 
@@ -20,7 +21,7 @@ from src.matcher.priority import country_of
 
 # Apply statuses of a job nobody pressed anything for yet.
 _UNTOUCHED = ("", "not_applied")
-UNCLEAR = "relocation_unclear"
+UNCLEAR = frozenset({"relocation_unclear", "remote_unclear"})
 _DAY = timedelta(hours=24)
 
 
@@ -78,10 +79,11 @@ def carried_over(session, *, now: datetime, days: int, threshold: float, exclude
 
 
 def unclear_sent(session, *, now: datetime, threshold: float) -> Counter[str]:
-    """Matches without a visa word sent to Telegram in the last 24 hours, per country."""
+    """Unclear matches (no visa word, or remote without Türkiye) sent to Telegram in the last 24
+    hours, per country."""
     since = _naive_utc(now - _DAY)
     rows = (session.query(Job.location)
-            .filter(Job.eligibility == UNCLEAR, Job.match_score >= threshold, Job.notified_at >= since).all())
+            .filter(Job.eligibility.in_(UNCLEAR), Job.match_score >= threshold, Job.notified_at >= since).all())
     return Counter(country_of(location or "") for (location,) in rows)
 
 
@@ -92,11 +94,11 @@ def cap_unclear(matches: list[Job], *, already: Counter[str], per_country: int) 
         return matches, []
     used = Counter(already)
     keep: set[int] = set()
-    for job in _best_first([j for j in matches if j.eligibility == UNCLEAR]):
+    for job in _best_first([j for j in matches if j.eligibility in UNCLEAR]):
         country = country_of(job.location or "")
         if used[country] < per_country:
             used[country] += 1
             keep.add(id(job))
-    sent = [j for j in matches if j.eligibility != UNCLEAR or id(j) in keep]
-    held = _best_first([j for j in matches if j.eligibility == UNCLEAR and id(j) not in keep])
+    sent = [j for j in matches if j.eligibility not in UNCLEAR or id(j) in keep]
+    held = _best_first([j for j in matches if j.eligibility in UNCLEAR and id(j) not in keep])
     return sent, held

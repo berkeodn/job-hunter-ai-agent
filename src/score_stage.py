@@ -101,7 +101,7 @@ def needs_description(job: Job) -> bool:
 
 def _task(index: int, job: Job) -> ScoreTask:
     return ScoreTask(index, job.title, job.company, job.location or "", job.description or "",
-                     url=job.url or "", needs_description=needs_description(job))
+                     url=job.url or "", needs_description=needs_description(job), source=job.source or "")
 
 
 def _page_reader(client: httpx.Client) -> Callable[[str, str], DetailResult]:
@@ -138,7 +138,7 @@ def _worker(profile: Profile, budget: ScoringBudget, read: Callable[[str, str], 
 
     def score(task: ScoreTask, description: str) -> dict:
         return score_job(profile=profile, title=task.title, company=task.company, location=task.location,
-                         description=description)
+                         description=description, source=task.source)
 
     return lambda task: prepare_and_score(task, budget=budget, fetch=read, reject=reject, score=score)
 

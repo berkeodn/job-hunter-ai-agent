@@ -17,6 +17,7 @@ _MD2_SPECIAL = r"\_*[]()~`>#+-=|{}.!"
 _ELIGIBILITY_BADGES = {
     "turkey": "🇹🇷 Türkiye",
     "remote_ok": "🌍 Remote OK from Türkiye",
+    "remote_unclear": "❔ Remote, Türkiye not stated",
     "relocation_visa": "✈️ Relocation + visa",
     "relocation_unclear": "❔ Abroad, visa not mentioned",
     "not_eligible": "⛔ Not eligible",

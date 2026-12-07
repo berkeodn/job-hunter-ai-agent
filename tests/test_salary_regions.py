@@ -73,6 +73,7 @@ def test_region_from_location(location: str, region: str) -> None:
 def test_remote_hiring_from_turkey_uses_the_remote_scale() -> None:
     # The owner stays in Türkiye; location-based pay makes the office city's scale too high.
     assert salary_region(Job(location="Berlin, Germany", eligibility="remote_ok")) == "remote"
+    assert salary_region(Job(location="Berlin, Germany", eligibility="remote_unclear")) == "remote"
 
 
 def test_remote_row_naming_a_country_uses_that_country() -> None:

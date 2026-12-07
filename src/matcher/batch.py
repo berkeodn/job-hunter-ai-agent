@@ -31,6 +31,7 @@ class ScoreTask:
     url: str = ""
     # A LinkedIn job saved from its search card only: read its page before scoring.
     needs_description: bool = False
+    source: str = ""
 
 
 def _patient(

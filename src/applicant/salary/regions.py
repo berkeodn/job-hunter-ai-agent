@@ -133,7 +133,7 @@ def place_region(where: str) -> str | None:
 
 def salary_region(job: Job) -> str:
     """The salary region of a job outside Türkiye (one of SALARY_REGIONS)."""
-    if (job.eligibility or "") == "remote_ok":
+    if (job.eligibility or "") in ("remote_ok", "remote_unclear"):
         # Hired from Türkiye: employers pay by where the employee lives, not the office city.
         return "remote"
     where = job.location or ""

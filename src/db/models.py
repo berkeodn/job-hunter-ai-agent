@@ -37,7 +37,8 @@ class Job(Base):
     source: Mapped[str] = mapped_column(String(32), default="linkedin")
     apply_url: Mapped[str] = mapped_column(String(512), default="")
     # AI verdict on whether the owner can take the job: turkey | remote_ok | relocation_visa |
-    # relocation_unclear | not_eligible ("" / NULL = not scored with eligibility)
+    # relocation_unclear | not_eligible, checked against the posting (remote_unclear: remote, Türkiye
+    # not stated) ("" / NULL = not scored with eligibility)
     eligibility: Mapped[str | None] = mapped_column(String(32), nullable=True)
 
     # Auto-apply

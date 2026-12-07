@@ -4,7 +4,8 @@ Two kinds: a required language other than English or Turkish (the owner, 2026-12
 başka zorunlu bir dil dayatıyorsa ilanı eleyelim"), and a posting that only takes people already
 living in, or already allowed to work in, a named country other than Türkiye. A language named as a
 plus, and an office city an onsite job names, are not requirements. Sponsorship alone is left to
-check_eligibility after scoring: it only matters for jobs that need a visa, not for remote ones.
+check_eligibility after scoring: it only matters for jobs that need a visa (remote ones are checked
+there for whether they take people in Türkiye).
 """
 
 from __future__ import annotations

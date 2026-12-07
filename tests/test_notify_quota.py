@@ -77,6 +77,15 @@ def test_unclear_matches_are_capped_per_country_a_day() -> None:
     assert cap_unclear(jobs, already=Counter(), per_country=0) == (jobs, [])
 
 
+def test_remote_matches_without_turkey_share_the_unclear_cap() -> None:
+    jobs = [_job("US remote ?", "Austin, TX", 90, eligibility="remote_unclear"),
+            _job("US visa ?", "Austin, TX", 80, eligibility="relocation_unclear"),
+            _job("US remote ok", "Austin, TX", 70, eligibility="remote_ok")]
+    sent, held = cap_unclear(jobs, already=Counter(), per_country=1)
+    assert _titles(sent) == ["US remote ?", "US remote ok"]
+    assert _titles(held) == ["US visa ?"]
+
+
 def test_unclear_sent_counts_the_last_24_hours(session) -> None:
     def sent(title: str, location: str, hours_ago: float, eligibility: str = "relocation_unclear") -> Job:
         job = _job(title, location, 80, notified=True, eligibility=eligibility)
@@ -84,6 +93,7 @@ def test_unclear_sent_counts_the_last_24_hours(session) -> None:
         return job
 
     session.add_all([sent("a", "Austin, TX", 2), sent("b", "Austin, TX", 30), sent("c", "Berlin, Germany", 1),
-                     sent("d", "Berlin, Germany", 1, "relocation_visa"), _job("e", "Austin, TX", 80, eligibility="relocation_unclear")])
+                     sent("d", "Berlin, Germany", 1, "relocation_visa"), _job("e", "Austin, TX", 80, eligibility="relocation_unclear"),
+                     sent("f", "London, UK", 3, "remote_unclear")])
     session.commit()
-    assert unclear_sent(session, now=NOW, threshold=60) == Counter({"us": 1, "germany": 1})
+    assert unclear_sent(session, now=NOW, threshold=60) == Counter({"us": 1, "germany": 1, "uk": 1})

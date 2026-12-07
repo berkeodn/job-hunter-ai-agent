@@ -156,6 +156,15 @@ def test_other_sources_are_never_fetched(monkeypatch) -> None:
     assert read == []
 
 
+def test_the_scorer_is_told_where_the_job_came_from(monkeypatch) -> None:
+    sources: list[str] = []
+    monkeypatch.setattr(stage, "score_job", lambda **kw: sources.append(kw["source"]) or _result(80))
+    job = _job("Data Engineer", "Remote", source="himalayas", description="Python and Spark.")
+
+    assert stage.score_stage(FakeSession(), PROFILE, retries=[], candidates=[job]) == 1
+    assert sources == ["himalayas"]
+
+
 def test_hard_requirement_filters_before_scoring_and_keeps_the_reason(monkeypatch) -> None:
     monkeypatch.setattr(stage.settings, "gemini_max_per_run", 3)
     calls: list[str] = []

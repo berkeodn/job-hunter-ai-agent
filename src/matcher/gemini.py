@@ -328,6 +328,7 @@ def score_job(
     location: str,
     description: str,
     *,
+    source: str = "",
     sleep: Callable[[float], None] = time.sleep,
 ) -> dict:
     """Score a single job against the profile. Returns parsed JSON.
@@ -351,5 +352,5 @@ def score_job(
         logger.error("Failed to parse AI response: %s", e)
         return {**_FALLBACK_SCORE}
     eligibility, score = check_eligibility(result["eligibility"], result["score"], description or "",
-                                           max_score=_NOT_ELIGIBLE_MAX_SCORE)
+                                           max_score=_NOT_ELIGIBLE_MAX_SCORE, title=title, source=source)
     return {**result, "eligibility": eligibility, "score": score}

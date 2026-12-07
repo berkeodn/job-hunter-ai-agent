@@ -43,12 +43,24 @@ def test_support_offered_reads_the_text(text: str, offered: bool | None) -> None
     ("relocation_unclear", "Relocation package provided.", ("relocation_visa", 82)),
     ("relocation_visa", "We cannot sponsor work visas.", ("not_eligible", 20)),
     ("relocation_unclear", "We do not offer visa sponsorship.", ("not_eligible", 20)),
-    ("remote_ok", "We cannot sponsor work visas.", ("remote_ok", 82)),       # remote: no visa needed
+    ("remote_ok", "Applicants from any country are welcome. We cannot sponsor work visas.",
+     ("remote_ok", 82)),                                                    # remote: no visa needed
+    ("remote_ok", "We cannot sponsor work visas.", ("remote_unclear", 82)),   # not a word on where from
+    ("remote_ok", "This role can be based remotely within the EU.", ("not_eligible", 20)),
+    ("remote_ok", "Remote within the UK. Visa sponsorship available.", ("relocation_visa", 82)),
     ("turkey", NO_WORD, ("turkey", 82)),
     ("", NO_WORD, ("", 82)),
 ])
 def test_check_eligibility(eligibility: str, text: str, expected: tuple[str, int]) -> None:
     assert check_eligibility(eligibility, 82, text, max_score=20) == expected
+
+
+def test_check_eligibility_reads_the_title_and_the_source_of_a_remote_job() -> None:
+    assert check_eligibility("remote_ok", 82, "Fully remote.", max_score=20, title="AMER Data Analyst") == (
+        "not_eligible", 20)
+    assert check_eligibility("remote_ok", 82, "Fully remote.", max_score=20, source="himalayas") == ("remote_ok", 82)
+    assert check_eligibility("relocation_visa", 82, "Visa sponsorship available.", max_score=20,
+                             title="AMER Data Analyst") == ("relocation_visa", 82)
 
 
 def test_score_job_checks_the_label_against_the_description(monkeypatch) -> None:
