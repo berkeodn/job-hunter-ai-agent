@@ -48,9 +48,11 @@ async def run() -> None:
 
     try:
         # ── Stage 0: Retry un-scored jobs from previous runs ─────
+        # Not the ones hidden as duplicates (notified, never scored): run 48882258611 scored 11 of them,
+        # and their scores went nowhere.
         retry_jobs = drop_other_roles(session, (
             session.query(Job)
-            .filter(Job.passed_prefilter == True, Job.match_score == None)  # noqa: E711, E712
+            .filter(Job.passed_prefilter == True, Job.match_score == None, Job.notified == False)  # noqa: E711, E712
             .all()
         ), profile)
         if retry_jobs:
@@ -238,12 +240,15 @@ async def run() -> None:
         # Jobs in Türkiye go out after all the others; each part from the best score down.
         matches.sort(key=notify_order)
         worth_showing.sort(key=notify_order)
+        this_run = {id(job) for job in above_threshold}
+        sent_now = sum(id(job) in this_run for job in matches)
 
-        _send_summary(stats, len(above_threshold), len(below_threshold))
+        _send_summary(stats, len(above_threshold), len(below_threshold), sent=sent_now)
 
         if matches:
-            wait = (f"\n{held_back} more wait: at most {settings.notify_per_country} per country a run"
-                    if held_back else "")
+            wait = _origin_line(sent_now, len(matches) - sent_now)
+            wait += (f"\n{held_back} more wait: at most {settings.notify_per_country} per country a run"
+                     if held_back else "")
             if unclear_held:
                 wait += (f"\n{len(unclear_held)} more wait (abroad, visa not mentioned): at most "
                          f"{settings.notify_unclear_per_country_day} per country a day")
@@ -339,7 +344,22 @@ def _log_summary(stats: dict) -> None:
     logger.info("========================")
 
 
-def _send_summary(stats: dict, matched: int = 0, eliminated: int = 0) -> None:
+def _origin_line(now: int, earlier: int) -> str:
+    """Where the matches sent come from, when some waited from earlier runs."""
+    return f"\n{now} from this run, {earlier} from earlier runs" if earlier else ""
+
+
+def _matched_line(matched: int, sent: int | None) -> str:
+    """This run's matches; how many go out now and how many wait, when not all of them go."""
+    line = f"Matched:       {matched}"
+    if sent is None or sent >= matched:
+        return line
+    waiting = matched - sent
+    return f"{line} ({sent} sent, {waiting} {'waits' if waiting == 1 else 'wait'})"
+
+
+def _send_summary(stats: dict, matched: int = 0, eliminated: int = 0, sent: int | None = None) -> None:
+    """AI scored = Matched + Eliminated: every job the run scored, by its score."""
     icon = "✅" if matched > 0 else "📭"
     lines = [
         f"{icon} Pipeline Summary\n",
@@ -347,7 +367,7 @@ def _send_summary(stats: dict, matched: int = 0, eliminated: int = 0) -> None:
         f"New:           {stats['new']}",
         f"Pre-filtered:  {stats['prefiltered']}",
         f"AI scored:     {stats['scored']}",
-        f"Matched:       {matched}",
+        _matched_line(matched, sent),
         f"Eliminated:    {eliminated}",
     ]
     if stats.get("sources"):
