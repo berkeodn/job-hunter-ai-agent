@@ -34,6 +34,9 @@ def test_title_matches_ai_and_data_engineers(title: str) -> None:
     "Power BI Developer", "BI Engineer", "BI Analyst", "Business Intelligence Analyst",
     "Business Intelligence Developer", "Business-Intelligence Engineer", "Analytics Developer",
     "Veri Analisti", "Kıdemli Veri Analisti", "İş Zekası Uzmanı", "İş Zekası Geliştiricisi",
+    # LinkedIn Türkiye, 2026-12-05/11: three such postings were dropped by the title filter.
+    "Veri Analitiği Uzmanı", "Big Data & GCP | Veri Analitiği Uzmanı", "VERİ ANALİTİĞİ UZMANI",
+    "Veri Analitik Uzmanı",
 ])
 def test_title_matches_data_analytics_and_bi_roles(title: str) -> None:
     assert title_matches(title, DEFAULT_TITLE_PATTERNS)

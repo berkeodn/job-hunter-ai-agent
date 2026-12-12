@@ -19,6 +19,7 @@ DEFAULT_TITLE_PATTERNS: tuple[str, ...] = (
     r"(?<!\w)(?:data[\s-]+)?analytics[\s-]+(?:engineer|developer)(?!\w)",
     r"(?<!\w)(?:bi|business[\s-]+intelligence)[\s-]+(?:developer|engineer|analyst)(?!\w)",
     r"(?<!\w)veri\s+analist",
+    r"(?<!\w)veri\s+analiti[kğg]",          # "Veri Analitiği Uzmanı" (data analytics specialist)
     r"(?<!\w)[iİ]ş\s+zekas[ıi]",
 )
 
