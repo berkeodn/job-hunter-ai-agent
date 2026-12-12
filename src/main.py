@@ -23,6 +23,8 @@ from src.notifier.telegram import (
     send_rejected_notification,
 )
 from src.notify_quota import cap_unclear, carried_over, per_country_quota, unclear_sent
+from src.run_summary import NotifyCounts, below_header, matches_header, summary_text
+from src.score_report import ScoreReport
 from src.score_stage import drop_other_roles, score_stage
 from src.scraper.linkedin import scrape_all_pages, search_window, seconds_since
 from src.sources.apply_support import auto_apply_blocker
@@ -44,7 +46,7 @@ async def run() -> None:
     profile = load_profile()
 
     session = get_session()
-    stats = {"scraped": 0, "new": 0, "prefiltered": 0, "scored": 0, "notified": 0}
+    stats = {"scraped": 0, "new": 0, "linkedin_new": 0, "prefiltered": 0, "scored": 0, "notified": 0}
 
     try:
         # ── Stage 0: Retry un-scored jobs from previous runs ─────
@@ -122,6 +124,7 @@ async def run() -> None:
 
             session.commit()
             stats["new"] += len(new_jobs)
+            stats["linkedin_new"] += len(new_jobs)
 
             if not new_jobs:
                 logger.info("No new jobs for query '%s'", search.keywords)
@@ -208,12 +211,17 @@ async def run() -> None:
             len(candidates), len(deduped_candidates),
             len(retry_jobs), len(deduped_retries),
         )
+        stats["new_repeats"] = len(candidates) - len(deduped_candidates)
+        stats["earlier_found"] = len(retry_jobs)
+        stats["earlier_repeats"] = len(retry_jobs) - len(deduped_retries)
 
         # ── Stage 4: AI Scoring ──────────────────────────────────
+        report: ScoreReport | None = None
         if not settings.gemini_api_key:
             logger.warning("GEMINI_API_KEY not set — skipping AI scoring")
         else:
-            stats["scored"] = score_stage(session, profile, deduped_retries, deduped_candidates)
+            report = score_stage(session, profile, deduped_retries, deduped_candidates)
+            stats["scored"] = report.scored
 
         # ── Stage 5: Notify ──────────────────────────────────────
         all_to_notify = deduped_retries + deduped_candidates
@@ -242,17 +250,14 @@ async def run() -> None:
         worth_showing.sort(key=notify_order)
         this_run = {id(job) for job in above_threshold}
         sent_now = sum(id(job) in this_run for job in matches)
-
-        _send_summary(stats, len(above_threshold), len(below_threshold), sent=sent_now)
+        unclear_now = sum(id(job) in this_run for job in unclear_held)
+        _send_summary(stats, report, NotifyCounts(
+            matched=len(above_threshold), sent=sent_now, unclear_wait=unclear_now,
+            quota_wait=len(above_threshold) - sent_now - unclear_now, below=len(below_threshold),
+            close_sent=len(worth_showing)))
 
         if matches:
-            wait = _origin_line(sent_now, len(matches) - sent_now)
-            wait += (f"\n{held_back} more wait: at most {settings.notify_per_country} per country a run"
-                     if held_back else "")
-            if unclear_held:
-                wait += (f"\n{len(unclear_held)} more wait (abroad, visa not mentioned): at most "
-                         f"{settings.notify_unclear_per_country_day} per country a day")
-            send_alert(f"✅ MATCHING JOBS ({len(matches)})\nScore >= {settings.score_threshold}{wait}")
+            send_alert(matches_header(len(matches), sent_now, unclear_waiting=len(unclear_held), held_back=held_back))
             for job in matches:
                 reasons = json.loads(job.match_reasons or "[]")
                 missing = json.loads(job.missing_skills or "[]")
@@ -276,10 +281,7 @@ async def run() -> None:
                     stats["notified"] += 1
 
         if worth_showing:
-            send_alert(
-                f"🚫 AI ELIMINATED ({len(below_threshold)}, showing {len(worth_showing)})\n"
-                f"Score < {settings.score_threshold}; shown if ≥ {settings.rejected_notify_min_score} and eligible"
-            )
+            send_alert(below_header(len(worth_showing), len(below_threshold)))
             for job in worth_showing:
                 missing = json.loads(job.missing_skills or "[]")
                 send_rejected_notification(
@@ -325,14 +327,6 @@ def _show_eliminated(job: Job) -> bool:
     return (job.match_score or 0) >= settings.rejected_notify_min_score and job.eligibility != "not_eligible"
 
 
-def _source_lines(stats: dict) -> list[str]:
-    lines = []
-    for name, s in (stats.get("sources") or {}).items():
-        tail = f" ⚠️ {s['error'][:60]}" if s.get("error") else ""
-        lines.append(f"  {name}: {s.get('new', 0)} new / {s.get('fetched', 0)}{tail}")
-    return lines
-
-
 def _log_summary(stats: dict) -> None:
     logger.info("=== Pipeline Summary ===")
     logger.info("  Scraped:      %d", stats["scraped"])
@@ -344,35 +338,9 @@ def _log_summary(stats: dict) -> None:
     logger.info("========================")
 
 
-def _origin_line(now: int, earlier: int) -> str:
-    """Where the matches sent come from, when some waited from earlier runs."""
-    return f"\n{now} from this run, {earlier} from earlier runs" if earlier else ""
-
-
-def _matched_line(matched: int, sent: int | None) -> str:
-    """This run's matches; how many go out now and how many wait, when not all of them go."""
-    line = f"Matched:       {matched}"
-    if sent is None or sent >= matched:
-        return line
-    waiting = matched - sent
-    return f"{line} ({sent} sent, {waiting} {'waits' if waiting == 1 else 'wait'})"
-
-
-def _send_summary(stats: dict, matched: int = 0, eliminated: int = 0, sent: int | None = None) -> None:
-    """AI scored = Matched + Eliminated: every job the run scored, by its score."""
-    icon = "✅" if matched > 0 else "📭"
-    lines = [
-        f"{icon} Pipeline Summary\n",
-        f"Scraped:       {stats['scraped']}",
-        f"New:           {stats['new']}",
-        f"Pre-filtered:  {stats['prefiltered']}",
-        f"AI scored:     {stats['scored']}",
-        _matched_line(matched, sent),
-        f"Eliminated:    {eliminated}",
-    ]
-    if stats.get("sources"):
-        lines += ["", "Other sources:", *_source_lines(stats)]
-    send_alert("\n".join(lines))
+def _send_summary(stats: dict, report: ScoreReport | None = None, counts: NotifyCounts | None = None) -> None:
+    """The run's summary (src/run_summary.py): every job found, what became of it, and why some wait."""
+    send_alert(summary_text(stats, report, counts))
 
 
 if __name__ == "__main__":

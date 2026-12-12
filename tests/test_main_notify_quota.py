@@ -8,6 +8,7 @@ from sqlalchemy.orm import sessionmaker
 from src import main
 from src.db.models import Base, Job
 from src.matcher.profile import Profile
+from src.score_report import OriginReport, ScoreReport
 
 
 def _job(title: str, location: str, *, days: float = 0, score: float | None = None, eligibility: str | None = None) -> Job:
@@ -49,7 +50,7 @@ def test_a_run_sends_at_most_its_quota_per_country_and_held_matches_come_back(se
         for job in candidates:
             job.match_score = float(job.title.split()[-1])
         session_.commit()
-        return len(candidates)
+        return ScoreReport(new=OriginReport(scored=len(candidates)))
 
     sent: list[str] = []
     alerts: list[str] = []
@@ -82,7 +83,7 @@ def test_matches_without_a_visa_word_go_out_a_few_per_country_a_day(session, mon
         for job in candidates:
             job.match_score = float(job.title.split()[-1][-2:])
         session_.commit()
-        return len(candidates)
+        return ScoreReport(new=OriginReport(scored=len(candidates)))
 
     sent: list[str] = []
     alerts: list[str] = []
@@ -96,7 +97,7 @@ def test_matches_without_a_visa_word_go_out_a_few_per_country_a_day(session, mon
 
     assert sorted(sent) == ["US u91", "US visa 71"]
     assert found[0].notified_at is not None and not found[1].notified
-    assert any("1 more" in text and "visa not mentioned" in text for text in alerts)
+    assert any("1 more" in text and "no visa mentioned" in text for text in alerts)
 
 
 def _run_with(monkeypatch, found: list[Job], scores_retries: list[Job] | None = None) -> tuple[list[str], list[str]]:
@@ -112,7 +113,7 @@ def _run_with(monkeypatch, found: list[Job], scores_retries: list[Job] | None = 
         for job in jobs:
             job.match_score = float(job.title.split()[-1][-2:])
         session_.commit()
-        return len(jobs)
+        return ScoreReport(new=OriginReport(scored=len(jobs)))
 
     sent: list[str] = []
     alerts: list[str] = []
@@ -152,9 +153,9 @@ def test_the_summary_adds_up_and_says_how_many_matches_wait(session, monkeypatch
 
     sent, alerts = _run_with(monkeypatch, found)
 
-    summary = next(text for text in alerts if "Pipeline Summary" in text)
-    assert "AI scored:     4" in summary and "Eliminated:    1" in summary
-    assert "Matched:       3 (2 sent, 1 waits)" in summary
+    summary = next(text for text in alerts if "RUN SUMMARY" in text)
+    assert "🤖 Scored by AI: 4 (4 new + 0 earlier" in summary and "❌ 1 below 60" in summary
+    assert "✅ 3 matches (score ≥ 60)\n   → 2 sent below\n   → 1 wait: abroad, no visa mentioned" in summary
     header = next(text for text in alerts if "MATCHING JOBS" in text)
-    assert "MATCHING JOBS (3)" in header and "2 from this run, 1 from earlier runs" in header
+    assert header.startswith("✅ MATCHING JOBS: 3 sent\n• 2 found this run\n• 1 waited from earlier runs")
     assert sorted(sent) == ["Earlier 88", "US u91", "US visa 71"]

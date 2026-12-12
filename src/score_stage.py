@@ -42,6 +42,7 @@ from src.matcher.profile import Profile, passes_prefilter
 from src.matcher.requirements import hard_requirement
 from src.matcher.uk_sponsors import load_sponsors
 from src.notifier.telegram import send_alert
+from src.score_report import ScoreReport, origin_report
 from src.scraper.linkedin_detail import DetailResult, fetch_detail
 from src.scraper.pacing import Pacer
 
@@ -253,14 +254,38 @@ def _plan(session, profile: Profile, queue: list[Job], read: Callable[[str, str]
     return chosen, budget
 
 
-def score_stage(session, profile: Profile, retries: list[Job], candidates: list[Job]) -> int:
-    """Score the run's best jobs in parallel (priority.py decides which); returns how many."""
-    queue = [j for j in expire_unscored(session, retries) + candidates if j.match_score is None]
+def _noting_failures(read: Callable[[str, str], DetailResult], failed: set[str]) -> Callable[[str, str], DetailResult]:
+    """`read`, remembering the addresses whose page did not open (they wait for the next run)."""
+    def noted(url: str, title: str) -> DetailResult:
+        detail = read(url, title)
+        if detail.status not in ("ok", "closed"):
+            failed.add(url)
+        return detail
+
+    return noted
+
+
+def _stage_report(session, earlier: list[Job], new: list[Job], failed: set[str], expired: int) -> ScoreReport:
+    """What became of each job, by origin, with the reason each waiting one waits."""
+    per_country, goal = settings.scoring_per_country, settings.matches_per_country_day
+    scored = Counter(country_of(job.location or "") for job in earlier + new if job.match_score is not None)
+    capped = frozenset(c for c, n in scored.items() if per_country > 0 and n >= per_country)
+    found = recent_matches(session, datetime.now(timezone.utc)) if per_country > 0 and goal > 0 else Counter()
+    full = frozenset(c for c, n in found.items() if n >= goal > 0)
+    context = {"unreadable_urls": frozenset(failed), "capped": capped, "full": full}
+    return ScoreReport(new=origin_report(new, **context), earlier=origin_report(earlier, expired=expired, **context))
+
+
+def score_stage(session, profile: Profile, retries: list[Job], candidates: list[Job]) -> ScoreReport:
+    """Score the run's best jobs in parallel (priority.py decides which); reports what became of each."""
+    earlier = expire_unscored(session, retries)
+    queue = [j for j in earlier + candidates if j.match_score is None]
     limit = settings.gemini_max_per_run
     counts: Counter[str] = Counter()
     pages_read = 0
+    failed: set[str] = set()
     with httpx.Client(timeout=_PAGE_TIMEOUT) as client:
-        read = _page_reader(client)
+        read = _noting_failures(_page_reader(client), failed)
         chosen, budget = _plan(session, profile, queue, read, _uk_sponsors(queue, client))
         tasks = [_task(i, j) for i, j in enumerate(chosen)]
         logger.info(
@@ -283,4 +308,6 @@ def score_stage(session, profile: Profile, retries: list[Job], candidates: list[
         )
     left = len(queue) - counts["scored"] - counts["filtered"] - counts["closed"]
     _report(counts, pages_read, unavailable, left)
-    return counts["scored"]
+    queued = {id(job) for job in queue}
+    return _stage_report(session, [j for j in earlier if id(j) in queued], [j for j in candidates if id(j) in queued],
+                         failed, expired=len(retries) - len(earlier))
